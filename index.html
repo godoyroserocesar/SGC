@@ -2262,7 +2262,7 @@ video {
             <div class="text-center mb-6">
                 <span class="text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full">SGC · Sistema de Gestión de Calificaciones</span>
                 <h3 class="text-2xl font-black mt-2">Ingreso del Estudiante</h3>
-                <p class="text-slate-500 text-sm">Ingresa tu correo institucional, tu cédula y tu contraseña del sistema.</p>
+                <p class="text-slate-500 text-sm">Ingresa tu correo institucional, tu cédula y tu contraseña de acceso.</p>
             </div>
             <div class="space-y-5 max-w-sm mx-auto">
                 <div>
@@ -2284,11 +2284,11 @@ video {
                         class="w-full px-4 py-3 bg-slate-50 border rounded-xl text-lg font-mono tracking-wider focus:ring-2 focus:ring-brand-500">
                 </div>
                 <div>
-                    <label for="input-clave-estudiante" class="block text-xs font-bold text-slate-600 uppercase mb-1">Contraseña del sistema</label>
+                    <label for="input-clave-estudiante" class="block text-xs font-bold text-slate-600 uppercase mb-1">Contraseña de acceso</label>
                     <div class="relative">
                         <input type="password" id="input-clave-estudiante" autocomplete="current-password" oninput="ocultarAvisosLoginEstudiante()"
                             class="w-full pl-4 pr-12 py-3 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-brand-500"
-                            placeholder="Contraseña del sistema">
+                            placeholder="Escriba su contraseña en este sistema">
                         <button type="button" onclick="alternarVisibilidadClave('input-clave-estudiante', this)" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"
                             class="btn-ver-clave absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-brand-600 focus:outline-none focus:text-brand-600">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -2358,6 +2358,9 @@ video {
                 <span class="font-semibold">Filtrar por:</span>
                 <select id="select-filtro-curso" onchange="cambiarFiltro()" class="px-3 py-2 bg-slate-50 border rounded-lg text-sm"></select>
                 <select id="select-filtro-paralelo" onchange="cambiarFiltro()" class="px-3 py-2 bg-slate-50 border rounded-lg text-sm"></select>
+                <label id="filtro-materia-docente" class="hidden flex items-center gap-2 text-sm font-semibold text-indigo-700">📚 Materia
+                    <select id="select-filtro-materia" onchange="sgcMatCambiar(this.value)" class="px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg text-sm font-semibold text-indigo-800" aria-label="Materia"></select>
+                </label>
             </div>
 
             <!-- Tabs -->
@@ -2488,7 +2491,8 @@ video {
                     </section>
                     <section class="bg-slate-50 rounded-xl p-4">
                         <div class="flex flex-wrap justify-between items-end gap-3 mb-3"><div><h4 class="font-bold text-sm">📊 Reporte de asistencia y novedades</h4><p class="text-[11px] text-slate-500 mt-1">Incluye asignatura, asistencia, novedades individuales y observaciones generales del curso dentro del rango seleccionado.</p></div><button onclick="generarReporteAsistencia()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg text-xs font-bold">👁️ Previsualizar reporte</button></div>
-                        <div class="flex flex-wrap gap-3"><label class="text-xs">Desde <input id="asistencia-reporte-desde" type="date" class="ml-1 px-2 py-1 border rounded"></label><label class="text-xs">Hasta <input id="asistencia-reporte-hasta" type="date" class="ml-1 px-2 py-1 border rounded"></label></div>
+                        <div class="flex flex-wrap gap-3"><label class="text-xs">Desde <input id="asistencia-reporte-desde" type="date" class="ml-1 px-2 py-1 border rounded"></label><label class="text-xs">Hasta <input id="asistencia-reporte-hasta" type="date" class="ml-1 px-2 py-1 border rounded"></label><label class="text-xs">Curso <select id="asistencia-reporte-curso" class="ml-1 px-2 py-1 border rounded"><option value="">Todos</option></select></label><label class="text-xs">Paralelo <select id="asistencia-reporte-paralelo" class="ml-1 px-2 py-1 border rounded"><option value="">Todos</option></select></label></div>
+                        <p id="asistencia-reporte-nota" class="text-[11px] text-slate-500 mt-2" role="status"></p>
                     </section>
                 </div>
 
@@ -2513,8 +2517,8 @@ video {
                                     <th class="p-2 text-left">Estudiante</th>
                                     <th class="p-2 text-left">Cédula</th>
                                     <!-- Las columnas de insumo se agregan aquí dinámicamente por JS (nptRegenerarEncabezadoCuadroGeneral), según el curso/paralelo activo. -->
-                                    <th class="p-2 text-center bg-indigo-50 npt-th-cuadro-fijo">Promedio Insumos (70%)</th>
-                                    <th class="p-2 text-center npt-th-cuadro-fijo">📝 Examen (30%)</th>
+                                    <th id="cuadro-th-insumos" class="p-2 text-center bg-indigo-50 npt-th-cuadro-fijo">Promedio de insumos (70%)</th>
+                                    <th id="cuadro-th-examen" class="p-2 text-center npt-th-cuadro-fijo">📝 Examen (30%)</th>
                                     <th class="p-2 text-center bg-emerald-50 npt-th-cuadro-fijo">Nota Final</th>
                                     <th class="p-2 text-center bg-amber-50" title="Promedio de los 3 trimestres — no depende del filtro de trimestre de arriba">Promedio Anual</th>
                                     <th class="p-2 text-center bg-amber-50" title="Resultado final de la materia — no depende del filtro de trimestre de arriba">Estado Final</th>
@@ -2549,6 +2553,22 @@ video {
                                 <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Estado actual</label>
                                 <div id="cfg-periodo-estado" class="px-3 py-2 bg-white border rounded-lg text-sm text-slate-500">—</div>
                             </div>
+                        </div>
+                        <div id="cfg-materias-bloque" class="mb-3 bg-indigo-50/60 border border-indigo-100 rounded-xl p-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2 mb-1">
+                                <h5 class="font-bold text-xs text-slate-600 uppercase">📚 Materias (proceso de notas independiente por materia)</h5>
+                                <button type="button" id="btn-activar-materias" onclick="sgcMatAbrirAsistenteMigracion()" class="hidden bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-indigo-700">Activar varias materias</button>
+                            </div>
+                            <div id="cfg-materias-estado"></div>
+                            <p class="text-[11px] text-slate-400 mt-1">Las materias salen del horario. Con las materias activadas, cada una tiene sus propios insumos, exámenes, notas, habilitaciones y entregas, con la misma fórmula de promedio.</p>
+                        </div>
+                        <div id="cfg-periodos-bloque" class="mb-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                                <h5 class="font-bold text-xs text-slate-600 uppercase">Períodos académicos</h5>
+                                <button type="button" onclick="abrirAsistentePeriodoNuevo()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-700">➕ Nuevo período</button>
+                            </div>
+                            <div id="cfg-periodos-lista" class="space-y-1.5"></div>
+                            <p class="text-[11px] text-slate-400 mt-1">Al crear un período nuevo, el actual se cierra con una copia verificada que puedes consultar aquí en solo lectura. El campo «Guardar» de arriba solo corrige el nombre del período activo.</p>
                         </div>
                         <hr class="border-slate-200 my-3">
                         <h5 class="font-bold text-xs text-slate-600 uppercase mb-2">Trimestres del período</h5>
@@ -2593,7 +2613,7 @@ video {
                         <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
                             <h4 class="font-bold text-sm">🧮 Fórmula del promedio (Cuadro General)</h4>
                         </div>
-                        <p class="text-[11px] text-slate-500 mb-3">Por defecto: <strong>Examen 30%</strong> + <strong>Promedio de Insumos 70%</strong>. El promedio de insumos SIEMPRE se calcula sumando Cuaderno + Libro + Talleres + Tarea y dividiendo para 4 (un insumo sin registrar cuenta como 0 en la suma, el divisor no cambia). El examen es un componente aparte.</p>
+                        <p class="text-[11px] text-slate-500 mb-3">Nota del trimestre = <strong>Promedio de insumos × (100 − P) %</strong> + <strong>Examen × P %</strong>. Por defecto P = 30 (Insumos 70 %, Examen 30 %). El promedio de insumos suma las notas de los <strong>insumos activos</strong> del curso, paralelo y trimestre (entre 4 y 8, con las etiquetas que configures) y divide para la <strong>cantidad de insumos activos</strong>: un insumo activo sin nota cuenta como 0. Con recuperación, la nota del insumo o del examen es el promedio entre la original y la recuperación, salvo que la recuperación sea menor: entonces se mantiene la original. Si todavía no hay notas de insumos o de examen, la nota del trimestre muestra solo el componente disponible. El promedio anual es el promedio de los tres trimestres.</p>
                         <div id="cfg-formula-lista" class="space-y-2"></div>
                         <div class="flex gap-2 mt-3">
                             <button onclick="guardarFormulaPromedio()" class="bg-brand-600 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-brand-700">💾 Guardar fórmula</button>
@@ -2847,6 +2867,11 @@ video {
 
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3" aria-label="Filtros de evaluaciones">
                 <p class="text-xs font-bold text-slate-700 mb-2">Ver evaluaciones</p>
+                <div id="npt-estudiante-materia-bloque" class="hidden mb-2">
+                    <label class="text-[11px] font-semibold text-indigo-700">📚 Materia
+                        <select id="npt-estudiante-filtro-materia" onchange="sgcMatCambiar(this.value)" class="mt-1 w-full border border-indigo-300 rounded-lg px-3 py-2 text-sm bg-white font-semibold"></select>
+                    </label>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <label class="text-[11px] font-semibold text-slate-600">Trimestre
                         <select id="npt-estudiante-filtro-trimestre" onchange="cambiarFiltroEvaluacionEstudiante()" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
@@ -3352,53 +3377,148 @@ video {
         let FIREBASE_DOCENTE_UID_AUTORIZADO = 'I5EXDPc2ZafvMDw0eJC6DpInOxg2';
 
         // ==================== CONFIGURACIÓN POR INSTALACIÓN (multi-proyecto) ====================
-        // Formato de sgc-config.json (mismo directorio que index.html):
-        // { "firebaseConfig": { apiKey, authDomain, databaseURL, projectId, storageBucket, messagingSenderId, appId },
-        //   "docenteUid": "UID del docente administrador en ESE proyecto"
-        // }  (el logo de los reportes se administra en la base de datos: Configuración → Perfil institucional)
-        // - Sin archivo (404) o abierto desde disco (file://): se usan los valores por defecto de arriba.
-        // - Archivo presente pero inválido, o imposible de leer por la red: la aplicación NO arranca
-        //   (nunca se cae silenciosamente al proyecto por defecto: escribiría en la base equivocada).
+        // El MISMO sitio y el MISMO index.html pueden servir a varios proyectos de Firebase. Lo decide
+        // sgc-config.json (mismo directorio que index.html), en uno de dos formatos:
+        //
+        //  A) Una sola institución:
+        //     { "firebaseConfig": { apiKey, authDomain, databaseURL, projectId, storageBucket, messagingSenderId, appId },
+        //       "docenteUid": "UID del docente administrador en ESE proyecto" }
+        //
+        //  B) Varias instituciones en el mismo sitio:
+        //     { "predeterminada": "id-de-una-institucion",
+        //       "instituciones": { "id-1": { "nombre": "…", "firebaseConfig": {…}, "docenteUid": "…" }, "id-2": {…} } }
+        //     Cuál se usa, en este orden:  1) enlace con ?i=id-1   2) la última elegida en este navegador
+        //     3) "predeterminada"   4) si solo hay una   5) pantalla para elegir institución.
+        //     El enlace ?i=id-1 sirve para dar a cada institución su dirección propia; ?i= (vacío) abre el selector.
+        //
+        // - Sin archivo (404), o abierto desde disco (file://): se usan los valores por defecto de arriba.
+        // - Archivo presente pero inválido, o imposible de leer por la red, o ?i= que no existe: la aplicación
+        //   NO arranca (nunca se cae en silencio a otro proyecto: escribiría en la base equivocada).
+        // - Al cambiar de institución se cierra la sesión del navegador (no se mezclan sesiones de proyectos).
         // Autor del sistema: Mgt. César Godoy R.
-        let SGC_CONFIG_INSTALACION = null;
+        let SGC_CONFIG_INSTALACION = null, SGC_INSTITUCION_ID = '', SGC_INSTITUCIONES = null;
+        const SGC_CLAVE_INSTITUCION = 'sgcInstitucion', SGC_CLAVE_SESION_INSTITUCION = 'sgcInstitucionSesion';
+        function sgcFallaConfig(msg) {
+            const caja = document.createElement('div');
+            caja.setAttribute('role', 'alert');
+            caja.id = 'sgc-config-error';
+            caja.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:99999;background:#7f1d1d;color:#fff;padding:14px 18px;font:600 14px system-ui,sans-serif';
+            caja.textContent = 'Configuración de la instalación inválida: ' + msg;
+            document.body.appendChild(caja);
+            throw new Error('[CONFIG] ' + msg);
+        }
+        function sgcErrorConfigInstitucion(c) {
+            const fb = c && c.firebaseConfig;
+            const urlOk = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(String(fb?.databaseURL || ''));
+            if (!fb || !fb.apiKey || !fb.projectId || !fb.authDomain || !urlOk) return 'firebaseConfig incompleto (apiKey, authDomain, projectId y databaseURL https válidos).';
+            if (!/^[A-Za-z0-9]{20,40}$/.test(String(c.docenteUid || '').trim())) return 'docenteUid ausente o con formato inválido.';
+            return '';
+        }
+        function sgcMostrarSelectorInstitucion(lista, actualId, bloqueante) {
+            document.getElementById('sgc-selector-institucion')?.remove();
+            const capa = document.createElement('div');
+            capa.id = 'sgc-selector-institucion'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Selecciona tu institución');
+            capa.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif';
+            const caja = document.createElement('div');
+            caja.style.cssText = 'background:#fff;color:#0f172a;border-radius:14px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+            const h = document.createElement('h2'); h.textContent = 'Selecciona tu institución'; h.style.cssText = 'font-size:18px;font-weight:700;margin:0 0 4px';
+            const p = document.createElement('p'); p.textContent = 'Elige la institución a la que perteneces. Tu elección se recordará en este navegador.'; p.style.cssText = 'font-size:13px;color:#475569;margin:0 0 14px';
+            caja.append(h, p);
+            Object.keys(lista).forEach(id => {
+                const b = document.createElement('button'); b.type = 'button';
+                b.textContent = (lista[id].nombre || id) + (id === actualId ? '  ✓' : '');
+                b.style.cssText = 'display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font:600 14px system-ui,sans-serif;cursor:pointer';
+                b.addEventListener('click', () => {
+                    try { localStorage.setItem(SGC_CLAVE_INSTITUCION, id); } catch (_) {}
+                    const u = new URL(location.href); u.searchParams.set('i', id); u.hash = ''; location.href = u.toString();
+                });
+                caja.appendChild(b);
+            });
+            if (!bloqueante) {
+                const c = document.createElement('button'); c.type = 'button'; c.textContent = 'Cancelar';
+                c.style.cssText = 'margin-top:4px;padding:8px 12px;border:0;background:none;color:#475569;font:600 13px system-ui,sans-serif;cursor:pointer';
+                c.addEventListener('click', () => capa.remove());
+                caja.appendChild(c);
+            }
+            capa.appendChild(caja); document.body.appendChild(capa);
+            caja.querySelector('button')?.focus();
+        }
         async function cargarConfiguracionInstalacion() {
-            const falla = (msg) => {
-                const caja = document.createElement('div');
-                caja.setAttribute('role', 'alert');
-                caja.id = 'sgc-config-error';
-                caja.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:99999;background:#7f1d1d;color:#fff;padding:14px 18px;font:600 14px system-ui,sans-serif';
-                caja.textContent = 'Configuración de la instalación inválida: ' + msg;
-                document.body.appendChild(caja);
-                throw new Error('[CONFIG] ' + msg);
-            };
             let resp;
             try {
                 const ctl = new AbortController(); const lim = setTimeout(() => ctl.abort(), 6000);
                 try { resp = await fetch('sgc-config.json', { cache: 'no-store', signal: ctl.signal }); } finally { clearTimeout(lim); }
             } catch (e) {
                 if (location.protocol === 'file:') return false;
-                return falla('no se pudo leer sgc-config.json (' + (e?.message || e) + '). Revisa tu conexión y recarga.');
+                return sgcFallaConfig('no se pudo leer sgc-config.json (' + (e?.message || e) + '). Revisa tu conexión y recarga.');
             }
             if (resp.status === 404 || location.protocol === 'file:') return false;
-            if (!resp.ok) return falla('sgc-config.json respondió HTTP ' + resp.status + '.');
+            if (!resp.ok) return sgcFallaConfig('sgc-config.json respondió HTTP ' + resp.status + '.');
             let c;
-            try { c = await resp.json(); } catch (_) { return falla('sgc-config.json no es un JSON válido.'); }
-            const fb = c && c.firebaseConfig;
-            const urlOk = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(String(fb?.databaseURL || ''));
-            if (!fb || !fb.apiKey || !fb.projectId || !fb.authDomain || !urlOk) return falla('firebaseConfig incompleto (apiKey, authDomain, projectId y databaseURL https válidos).');
-            const uid = String(c.docenteUid || '').trim();
-            if (!/^[A-Za-z0-9]{20,40}$/.test(uid)) return falla('docenteUid ausente o con formato inválido.');
-            firebaseConfig = { ...fb, databaseURL: String(fb.databaseURL).replace(/\/+$/, '') };
-            FIREBASE_DOCENTE_UID_AUTORIZADO = uid;
+            try { c = await resp.json(); } catch (_) { return sgcFallaConfig('sgc-config.json no es un JSON válido.'); }
+            if (!c || typeof c !== 'object') return sgcFallaConfig('sgc-config.json está vacío.');
+
+            let elegida, idElegido = '';
+            if (c.instituciones && typeof c.instituciones === 'object') {
+                // Formato B: varias instituciones. Las entradas inválidas se omiten de la lista; si la elegida es inválida, no arranca.
+                const todas = {}; const lista = {};
+                Object.keys(c.instituciones).forEach(id => {
+                    if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(id)) return;
+                    todas[id] = c.instituciones[id];
+                    if (!sgcErrorConfigInstitucion(c.instituciones[id])) lista[id] = { ...c.instituciones[id], nombre: String(c.instituciones[id].nombre || id).slice(0, 120) };
+                });
+                if (!Object.keys(lista).length) return sgcFallaConfig('"instituciones" no contiene ninguna entrada válida.');
+                SGC_INSTITUCIONES = lista;
+                const q = new URLSearchParams(location.search).get('i');
+                let almacenada = ''; try { almacenada = localStorage.getItem(SGC_CLAVE_INSTITUCION) || ''; } catch (_) {}
+                if (q !== null && q.trim() === '') { sgcMostrarSelectorInstitucion(lista, '', true); await new Promise(() => {}); }
+                if (q !== null) {
+                    idElegido = q.trim().toLowerCase();
+                    if (!lista[idElegido]) {
+                        const motivo = todas[idElegido] ? sgcErrorConfigInstitucion(todas[idElegido]) : 'no existe en sgc-config.json';
+                        return sgcFallaConfig(`la institución "${idElegido}" del enlace (?i=) no es utilizable: ${motivo}`);
+                    }
+                    try { localStorage.setItem(SGC_CLAVE_INSTITUCION, idElegido); } catch (_) {}
+                } else if (almacenada && lista[almacenada]) idElegido = almacenada;
+                else if (c.predeterminada) {
+                    if (!lista[String(c.predeterminada)]) return sgcFallaConfig(`la institución predeterminada "${c.predeterminada}" no existe o es inválida.`);
+                    idElegido = String(c.predeterminada);
+                } else if (Object.keys(lista).length === 1) idElegido = Object.keys(lista)[0];
+                else { sgcMostrarSelectorInstitucion(lista, '', true); await new Promise(() => {}); }
+                elegida = lista[idElegido];
+            } else {
+                // Formato A: una sola institución
+                const err = sgcErrorConfigInstitucion(c);
+                if (err) return sgcFallaConfig(err);
+                elegida = c; idElegido = String(c.firebaseConfig.projectId);
+            }
+
+            // No mezclar sesiones entre proyectos: si cambió la institución en esta pestaña, se limpia la sesión.
+            try {
+                const previa = sessionStorage.getItem(SGC_CLAVE_SESION_INSTITUCION);
+                if (previa && previa !== idElegido) { sessionStorage.clear(); _authRefreshToken = null; }
+                sessionStorage.setItem(SGC_CLAVE_SESION_INSTITUCION, idElegido);
+            } catch (_) {}
+
+            firebaseConfig = { ...elegida.firebaseConfig, databaseURL: String(elegida.firebaseConfig.databaseURL).replace(/\/+$/, '') };
+            FIREBASE_DOCENTE_UID_AUTORIZADO = String(elegida.docenteUid).trim();
             RTDB_URL = firebaseConfig.databaseURL;
-            SGC_CONFIG_INSTALACION = c;
-            console.info('[CONFIG] Instalación cargada: proyecto', firebaseConfig.projectId);
+            SGC_CONFIG_INSTALACION = c; SGC_INSTITUCION_ID = idElegido;
+            if (SGC_INSTITUCIONES && Object.keys(SGC_INSTITUCIONES).length > 1) {
+                const chip = document.createElement('button'); chip.type = 'button'; chip.id = 'sgc-cambiar-institucion';
+                chip.textContent = '🏫 ' + (SGC_INSTITUCIONES[idElegido]?.nombre || idElegido) + ' · Cambiar';
+                chip.style.cssText = 'display:none;position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:9000;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 10px;border:1px solid #cbd5e1;border-radius:999px;background:rgba(255,255,255,.92);color:#334155;font:600 11px system-ui,sans-serif;cursor:pointer';
+                chip.addEventListener('click', () => sgcMostrarSelectorInstitucion(SGC_INSTITUCIONES, SGC_INSTITUCION_ID, false));
+                document.body.appendChild(chip);
+            }
+            console.info('[CONFIG] Instalación cargada:', idElegido, '→ proyecto', firebaseConfig.projectId);
             return true;
         }
 
         let database;
         let fb_modo = 'desconocido'; // 'sdk' | 'rest' | 'local'
         let estudiantes = [];
+        let SGC_CONSULTA = null; // { clave, nombre, datos } mientras se consulta un período anterior (solo lectura)
         let calificaciones = [];
         let estudianteActual = null;
         let nptInicioAccesoEstudiante = 0;
@@ -3510,6 +3630,7 @@ video {
         }
 
         function asignaturasReporteCurso(curso, paralelo) {
+            if (SGC_MAT_ESTADO?.activo && SGC_MAT_ACTUAL) return SGC_MAT_ACTUAL;   // con materias activas el reporte es de la materia vigente
             const asignaturas = [...new Set((horarioDocente || []).filter(x => x.curso === curso && x.paralelo === paralelo).map(x => texto(x.asignatura).trim()).filter(Boolean))];
             return asignaturas.join(' / ') || 'No especificada en el horario';
         }
@@ -3936,6 +4057,270 @@ video {
             }
         }
 
+        // ==================== MATERIAS: capa de rutas por materia ====================
+        // Cada materia tiene su propio proceso de notas. La materia se inserta en la ruta FÍSICA de Firebase:
+        //   por estudiante:      {raíz}/{cédula}/{materia}/…           (nptNotas, nptEvaluacionesIA, nptArchivos, …)
+        //   por curso/paralelo:  {raíz}/{curso}/{paralelo}/{materia}/… (nptConfig, nptExamenes, habilitaciones, …)
+        // El resto del programa sigue usando rutas LÓGICAS (sin materia): esta capa las traduce con la materia
+        // vigente al leer, escribir, borrar y escuchar, y devuelve los datos con la misma forma de siempre.
+        // Estado: sgcMaterias = { activo:true, defecto, idDefecto, migradoEn }. Sin ese nodo (o con activo:false) la
+        // capa queda inactiva y el sistema funciona exactamente como antes de las materias.
+        // Reglas de uso: leer/escribir con { fisico:true } accede al árbol completo (todas las materias);
+        // una lectura sin materia (p. ej. 'nptNotas') devuelve solo la materia vigente; borrar un nodo superior
+        // (p. ej. 'nptNotas' = null) borra todas las materias. Autor del sistema: Mgt. César Godoy R.
+        const SGC_MAT_DEFECTO = 'Informática Aplicada';
+        const SGC_MAT_RAICES = {
+            nptNotas: 1, nptEvaluacionesIA: 1, nptArchivos: 1, nptArchivosMeta: 1, nptExamenBloqueos: 1,
+            nptObservacionesDevolucion: 1, nptSolicitudesRecuperacion: 1,
+            nptConfig: 2, nptExamenes: 2, nptExamenesRecuperacion: 2, nptInsumoPreguntas: 2, nptRubricas: 2,
+            nptSupletorioPreguntas: 2, nptSupletorioConfig: 2, nptHabilitacionEstudiantes: 2,
+            nptExamenHabilitacionEstudiantes: 2, nptExamenRecuperacionHabilitacionEstudiantes: 2,
+            nptInsumoHabilitacionEstudiantes: 2, nptInsumoRecuperacionHabilitacionEstudiantes: 2,
+            nptSupletorioHabilitacionEstudiantes: 2
+        };
+        let SGC_MAT_ESTADO = null;   // null = aún no se conoce; { activo, defecto, ... }
+        let SGC_MAT_PROMESA = null;
+        let SGC_MAT_ACTUAL = '';     // nombre de la materia vigente
+
+        function sgcMatPartes(ruta) { return String(ruta || '').split('?')[0].split('/').filter(Boolean); }
+        function sgcMatEsRaiz(ruta) { return Object.prototype.hasOwnProperty.call(SGC_MAT_RAICES, sgcMatPartes(ruta)[0]); }
+        function sgcMatNombreVigente() { return SGC_MAT_ACTUAL || SGC_MAT_ESTADO?.defecto || SGC_MAT_DEFECTO; }
+        function sgcMatId(nombre) { return sanitizarClave(nombre || sgcMatNombreVigente()); }
+
+        async function sgcMatCargarEstado(forzar = false) {
+            if (SGC_MAT_ESTADO && !forzar) return SGC_MAT_ESTADO;
+            if (!SGC_MAT_PROMESA || forzar) {
+                SGC_MAT_PROMESA = (async () => {
+                    let valor = null;
+                    try { valor = await sgcLeerFisico('sgcMaterias'); }
+                    catch (e) {
+                        // Reglas antiguas (sin el nodo): el sistema sigue en el modo de una sola materia.
+                        if (!(Number(e?.status) === 401 || Number(e?.status) === 403 || /permission.?denied/i.test(String(e?.message || '')))) throw e;
+                        if (!_authIdentity?.uid) throw e;   // sin sesión no se concluye nada (y no se guarda en memoria)
+                        valor = null;
+                    }
+                    SGC_MAT_ESTADO = { activo: !!(valor && valor.activo === true), defecto: texto(valor?.defecto) || SGC_MAT_DEFECTO, migradoEn: valor?.migradoEn || null };
+                    return SGC_MAT_ESTADO;
+                })().finally(() => { SGC_MAT_PROMESA = null; });
+            }
+            return await SGC_MAT_PROMESA;
+        }
+        // Traduce una ruta lógica a la física. null = la ruta no depende de la materia (o la capa está inactiva).
+        function sgcMatTraducir(ruta, opciones) {
+            if (opciones?.fisico || !SGC_MAT_ESTADO?.activo) return null;
+            const p = sgcMatPartes(ruta);
+            if (!Object.prototype.hasOwnProperty.call(SGC_MAT_RAICES, p[0])) return null;
+            const d = SGC_MAT_RAICES[p[0]], mat = sgcMatId(opciones?.materia);
+            const q = String(ruta).includes('?') ? '?' + String(ruta).split('?').slice(1).join('?') : '';
+            if (p.length >= d + 1) return { ruta: p.slice(0, d + 1).concat([mat], p.slice(d + 1)).join('/') + q, nivel: 0, mat };
+            return { ruta: p.join('/') + q, nivel: d + 2 - p.length, mat };
+        }
+        // De un árbol que contiene la materia en el nivel "nivel", devuelve la rebanada de esa materia.
+        function sgcMatRebanar(valor, nivel, mat) {
+            if (valor === null || valor === undefined) return null;
+            if (nivel <= 0) return valor;
+            if (typeof valor !== 'object') return null;
+            if (nivel === 1) { const x = valor[mat]; return x === undefined ? null : x; }
+            const salida = {}; let n = 0;
+            for (const k of Object.keys(valor)) { const s = sgcMatRebanar(valor[k], nivel - 1, mat); if (s !== null && s !== undefined) { salida[k] = s; n++; } }
+            return n ? salida : null;
+        }
+
+        // ---- Lista y selección de la materia ----
+        function sgcMatLista() {
+            const esDocente = esSesionDocenteFirebase();
+            const est = esDocente ? null : estudianteActual;
+            if (!esDocente && !est) return [SGC_MAT_ESTADO?.defecto || SGC_MAT_DEFECTO];
+            const mapa = new Map();
+            (horarioDocente || []).forEach(x => {
+                if (est && (x.curso !== est.curso || x.paralelo !== est.paralelo)) return;
+                const n = texto(x.asignatura).trim();
+                if (n) mapa.set(sanitizarClave(n), n);
+            });
+            const defecto = SGC_MAT_ESTADO?.defecto || SGC_MAT_DEFECTO;
+            if (!mapa.size || !est) { if (!mapa.has(sanitizarClave(defecto))) mapa.set(sanitizarClave(defecto), defecto); }
+            return [...mapa.values()].sort((a, b) => a.localeCompare(b, 'es'));
+        }
+        function sgcMatClavePreferencia() { return 'sgcMateriaActual:' + (typeof firebaseConfig !== 'undefined' ? firebaseConfig.projectId : ''); }
+        function sgcMatAsegurarSeleccion() {
+            const lista = sgcMatLista();
+            if (!lista.some(m => sanitizarClave(m) === sanitizarClave(SGC_MAT_ACTUAL))) {
+                let guardada = ''; try { guardada = localStorage.getItem(sgcMatClavePreferencia()) || ''; } catch (_) {}
+                SGC_MAT_ACTUAL = lista.find(m => sanitizarClave(m) === sanitizarClave(guardada)) || lista[0];
+            }
+            return SGC_MAT_ACTUAL;
+        }
+        function sgcMatPoblarSelectores() {
+            const activo = !!SGC_MAT_ESTADO?.activo;
+            if (activo) sgcMatAsegurarSeleccion();
+            const lista = activo ? sgcMatLista() : [];
+            const opciones = lista.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+            const docente = document.getElementById('select-filtro-materia');
+            if (docente) { docente.innerHTML = opciones; docente.value = SGC_MAT_ACTUAL; document.getElementById('filtro-materia-docente')?.classList.toggle('hidden', !activo); }
+            const alumno = document.getElementById('npt-estudiante-filtro-materia');
+            if (alumno) { alumno.innerHTML = opciones; alumno.value = SGC_MAT_ACTUAL; document.getElementById('npt-estudiante-materia-bloque')?.classList.toggle('hidden', !activo || lista.length < 2); }
+            const etiqueta = document.getElementById('npt-materia-vigente-etiqueta');
+            if (etiqueta) etiqueta.textContent = activo ? SGC_MAT_ACTUAL : '';
+        }
+        // Cambia la materia vigente y vuelve a cargar los datos de esa materia.
+        async function sgcMatCambiar(nombre) {
+            if (!SGC_MAT_ESTADO?.activo || !nombre || sanitizarClave(nombre) === sanitizarClave(SGC_MAT_ACTUAL)) { sgcMatPoblarSelectores(); return; }
+            SGC_MAT_ACTUAL = nombre;
+            try { localStorage.setItem(sgcMatClavePreferencia(), nombre); } catch (_) {}
+            sgcMatPoblarSelectores();
+            await sgcMatRecargarContexto();
+        }
+        let _sgcMatRecargando = null;
+        async function sgcMatRecargarContexto() {
+            if (_sgcMatRecargando) { await _sgcMatRecargando.catch(() => {}); }
+            _sgcMatRecargando = (async () => {
+                if (esSesionDocenteFirebase()) {
+                    await (nptInitPromise || iniciarModuloNPT());
+                    sgcRefrescarVistasDocente();
+                    try { renderNPTDocente(); } catch (e) { console.warn('[MATERIA] render NPT:', e?.message || e); }
+                } else if (estudianteActual) {
+                    nptCambioFiltroPromise = null;
+                    cambiarFiltroEvaluacionEstudiante();
+                }
+            })().finally(() => { _sgcMatRecargando = null; });
+            return await _sgcMatRecargando;
+        }
+        // Si el horario llega después de cargar los datos y la materia vigente cambia, se recarga.
+        function sgcMatAlCambiarHorario() {
+            if (!SGC_MAT_ESTADO?.activo) return;
+            const antes = sanitizarClave(SGC_MAT_ACTUAL);
+            sgcMatPoblarSelectores();
+            if (antes && antes !== sanitizarClave(SGC_MAT_ACTUAL) && nptInicializado) sgcMatRecargarContexto().catch(e => console.warn('[MATERIA] recarga:', e?.message || e));
+        }
+
+        // ---- Migración: de una sola materia a varias ----
+        async function sgcLeerClavesFisico(ruta) {
+            const d = await fetchFirebase(rtdbRestUrl(ruta) + '?shallow=true');
+            return d && typeof d === 'object' ? Object.keys(d) : [];
+        }
+        async function sgcMatCopiar(valor, destino) {
+            const grande = valor !== null && typeof valor === 'object' && JSON.stringify(valor).length > 6e6;
+            if (!grande) { await sgcEscribirFisico(destino, valor); return; }
+            for (const [k, v] of Object.entries(valor)) await sgcMatCopiar(v, destino + '/' + k);
+        }
+        // Mueve cada dato antiguo de "base/{k}" a "base/{materia}/{k}": copia, verifica la copia y solo entonces borra el original.
+        // Es repetible: si se interrumpe, al volver a ejecutarla continúa con lo que falte.
+        // Ejecuta fn sobre cada elemento con un máximo de "limite" tareas a la vez; ante un error deja de iniciar nuevas y lo propaga.
+        async function sgcMatEnParalelo(items, limite, fn) {
+            let i = 0, error = null;
+            const trabajador = async () => {
+                while (!error && i < items.length) {
+                    const idx = i++;
+                    try { await fn(items[idx], idx); } catch (e) { error = error || e; }
+                }
+            };
+            await Promise.all(Array.from({ length: Math.max(1, Math.min(limite, items.length)) }, trabajador));
+            if (error) throw error;
+        }
+        async function sgcMatMoverNivel(base, mat, resumen) {
+            const claves = (await sgcLeerClavesFisico(base)).filter(k => k !== mat);
+            for (const k of claves) {
+                const valor = await sgcLeerFisico(`${base}/${k}`);
+                if (valor === null || valor === undefined) { await sgcBorrarFisico(`${base}/${k}`); continue; }
+                const destino = `${base}/${mat}/${k}`;
+                await sgcMatCopiar(valor, destino);
+                const leido = await sgcLeerFisico(destino);
+                if (sgcFirmaDatos(leido) !== sgcFirmaDatos(valor)) throw new Error(`La verificación de la copia falló en ${destino}. No se borró nada del original.`);
+                await sgcBorrarFisico(`${base}/${k}`);
+                resumen.movidos++;
+                resumen.alAvanzar?.();
+            }
+        }
+        async function sgcMatMigrar({ nombreDefecto = SGC_MAT_DEFECTO, informar = () => {} } = {}) {
+            if (SGC_CONSULTA) throw new Error('Vuelve primero al período activo.');
+            if (!esSesionDocenteFirebase() || !(await ensureAuth())) throw new Error('Inicia sesión como docente para activar las materias.');
+            nombreDefecto = texto(nombreDefecto).trim() || SGC_MAT_DEFECTO;
+            const mat = sanitizarClave(nombreDefecto);
+            const actual = await sgcMatCargarEstado(true).catch(() => null);
+            if (actual?.activo) throw new Error('Las materias ya están activadas.');
+            informar('Comprobando que las reglas nuevas de Firebase están publicadas…');
+            try { await sgcEscribirFisico('sgcMaterias/sonda', new Date().toISOString()); await sgcBorrarFisico('sgcMaterias/sonda'); }
+            catch (e) { throw new Error('Firebase no permite guardar el estado de materias. Publica primero las reglas nuevas (reglas_firebase_rtdb.json) y vuelve a intentarlo. Detalle: ' + (e?.message || e)); }
+            const resumen = { movidos: 0 };
+            const raices = Object.entries(SGC_MAT_RAICES);
+            for (let r = 0; r < raices.length; r++) {
+                const [raiz, d] = raices[r];
+                let primeros;
+                try { primeros = await sgcLeerClavesFisico(raiz); } catch (e) { throw new Error(`No se pudo leer «${raiz}» (¿falta su regla en Firebase?): ${e?.message || e}`); }
+                let hechos = 0;
+                const texto = () => `Paso ${r + 1} de ${raices.length} · ${raiz}: ${primeros.length ? `elemento ${Math.min(hechos + 1, primeros.length)} de ${primeros.length}` : 'sin datos'} · ${resumen.movidos} bloques movidos en total`;
+                resumen.alAvanzar = () => informar(texto());
+                informar(texto());
+                await sgcMatEnParalelo(primeros, 4, async k1 => {
+                    try {
+                        if (d === 1) await sgcMatMoverNivel(`${raiz}/${k1}`, mat, resumen);
+                        else for (const pv of await sgcLeerClavesFisico(`${raiz}/${k1}`)) await sgcMatMoverNivel(`${raiz}/${k1}/${pv}`, mat, resumen);
+                    } catch (e) { throw new Error(`En ${raiz}/${k1}: ${e?.message || e}`); }
+                    hechos++; informar(texto());
+                });
+            }
+            resumen.alAvanzar = null;
+            informar('Activando las materias…');
+            const estado = { activo: true, defecto: nombreDefecto, idDefecto: mat, migradoEn: new Date().toISOString(), version: 1, datosMovidos: resumen.movidos };
+            await sgcEscribirFisico('sgcMaterias', estado);
+            const leido = await sgcLeerFisico('sgcMaterias');
+            if (!leido || leido.activo !== true) throw new Error('No se pudo confirmar la activación de las materias.');
+            SGC_MAT_ESTADO = { activo: true, defecto: nombreDefecto, migradoEn: estado.migradoEn };
+            try { await registrarAuditoria('materias_activadas', `Materias activadas; los datos existentes pasaron a «${nombreDefecto}» (${resumen.movidos} bloques movidos).`); } catch (_) {}
+            return resumen;
+        }
+        function sgcMatRenderEstadoConfig() {
+            const cont = document.getElementById('cfg-materias-estado');
+            if (!cont) return;
+            const activo = !!SGC_MAT_ESTADO?.activo;
+            const lista = sgcMatLista();
+            cont.textContent = '';
+            const t = document.createElement('p'); t.className = 'text-xs ' + (activo ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold');
+            t.textContent = activo ? `🟢 Varias materias activadas. Datos anteriores en «${SGC_MAT_ESTADO.defecto}». Materias del horario: ${lista.join(' · ')}.` : '🟡 Modo de una sola materia. Actívalo cuando hayas publicado las reglas nuevas de Firebase.';
+            cont.appendChild(t);
+            const b = document.getElementById('btn-activar-materias'); if (b) b.classList.toggle('hidden', activo || !esSesionDocenteFirebase());
+        }
+        function sgcMatAbrirAsistenteMigracion() {
+            if (SGC_CONSULTA) { alert('Vuelve primero al período activo.'); return; }
+            if (!esSesionDocenteFirebase()) return;
+            document.getElementById('sgc-asistente-materias')?.remove();
+            const capa = document.createElement('div'); capa.id = 'sgc-asistente-materias'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Activar varias materias');
+            capa.style.cssText = 'position:fixed;inset:0;z-index:100002;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif';
+            const caja = document.createElement('div'); caja.style.cssText = 'background:#fff;color:#0f172a;border-radius:14px;max-width:540px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+            const h = document.createElement('h2'); h.textContent = '📚 Activar varias materias'; h.style.cssText = 'font-size:18px;font-weight:700;margin:0 0 8px';
+            const p = document.createElement('p'); p.style.cssText = 'font-size:13px;color:#334155;margin:0 0 10px;line-height:1.45';
+            p.textContent = 'Cada materia tendrá su propio proceso de notas, insumos, exámenes, habilitaciones y entregas. Las notas y configuraciones que ya existen pasarán a la materia que indiques abajo. Cada dato se copia, se verifica y solo entonces se borra el original; si se interrumpe, puedes repetir el proceso.';
+            const lab = document.createElement('label'); lab.textContent = 'Materia a la que pertenecen los datos actuales'; lab.style.cssText = 'display:block;font-size:12px;font-weight:700;color:#475569;margin:6px 0 4px'; lab.htmlFor = 'sgc-materia-defecto';
+            const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'sgc-materia-defecto'; inp.value = SGC_MAT_DEFECTO; inp.maxLength = 80;
+            inp.style.cssText = 'width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;box-sizing:border-box';
+            const mk = (id, txt) => { const l = document.createElement('label'); l.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:13px'; const c = document.createElement('input'); c.type = 'checkbox'; c.id = id; const s = document.createElement('span'); s.textContent = txt; l.append(c, s); return [l, c]; };
+            const [l1, c1] = mk('sgc-mat-chk-reglas', 'Ya publiqué las reglas nuevas de Firebase (reglas_firebase_rtdb.json).');
+            const [l2, c2] = mk('sgc-mat-chk-quieto', 'Ningún estudiante está usando el sistema en este momento.');
+            const progreso = document.createElement('p'); progreso.setAttribute('role', 'status'); progreso.style.cssText = 'font-size:12px;color:#475569;margin:12px 0 0;min-height:16px';
+            const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.style.cssText = 'font-size:12px;color:#b91c1c;margin:6px 0 0;display:none';
+            const fila = document.createElement('div'); fila.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap';
+            const cancelar = document.createElement('button'); cancelar.type = 'button'; cancelar.textContent = 'Cancelar'; cancelar.style.cssText = 'padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer';
+            const ok = document.createElement('button'); ok.type = 'button'; ok.id = 'sgc-mat-confirmar'; ok.textContent = 'Activar materias'; ok.style.cssText = 'padding:8px 14px;border-radius:10px;border:0;background:#059669;color:#fff;font-weight:700;cursor:pointer';
+            cancelar.addEventListener('click', () => capa.remove());
+            ok.addEventListener('click', async () => {
+                error.style.display = 'none';
+                if (!c1.checked || !c2.checked) { error.textContent = 'Marca las dos confirmaciones para continuar.'; error.style.display = 'block'; return; }
+                const nombre = inp.value.trim();
+                if (!nombre) { error.textContent = 'Escribe el nombre de la materia.'; error.style.display = 'block'; return; }
+                ok.disabled = true; cancelar.disabled = true; inp.disabled = true;
+                try {
+                    const r = await sgcMatMigrar({ nombreDefecto: nombre, informar: m => { progreso.textContent = m; } });
+                    progreso.textContent = `Listo: ${r.movidos} bloques de datos pasaron a «${nombre}». Recargando…`;
+                    setTimeout(() => location.reload(), 1500);
+                } catch (e) {
+                    error.textContent = 'No se completó: ' + (e?.message || e) + ' Puedes volver a intentarlo; lo ya movido no se pierde.'; error.style.display = 'block';
+                    ok.disabled = false; cancelar.disabled = false; inp.disabled = false;
+                }
+            });
+            fila.append(cancelar, ok);
+            caja.append(h, p, lab, inp, l1, l2, progreso, error, fila); capa.appendChild(caja); document.body.appendChild(capa); inp.focus();
+        }
+
         /** REST robusto: adjunta ID token cuando existe y, ante 401, renueva
          *  la autenticación y reintenta una sola vez. Esto evita que un token
          *  caducado bloquee una carga de planificación aparentemente correcta. */
@@ -3985,7 +4370,15 @@ video {
 
 
         /** Lee un nodo RTDB. Prioriza SDK (tiempo real), cae a REST. */
-        async function leerValorRutaFirebase(ruta) {
+        async function leerValorRutaFirebase(ruta, opciones) {
+            if (SGC_CONSULTA) { const archivado = sgcLecturaArchivada(ruta); if (archivado.hit) return archivado.valor; }
+            if (!opciones?.fisico && sgcMatEsRaiz(ruta)) await sgcMatCargarEstado();
+            const t = sgcMatTraducir(ruta, opciones);
+            if (!t) return await sgcLeerFisico(ruta);
+            const valor = await sgcLeerFisico(t.ruta);
+            return t.nivel ? sgcMatRebanar(valor, t.nivel, t.mat) : valor;
+        }
+        async function sgcLeerFisico(ruta) {
             if (database) {
                 try {
                     const snap = await database.ref(ruta).once('value');
@@ -4001,11 +4394,25 @@ video {
          * Aplica una actualización multipath RTDB en una sola operación.
          * La actualización es atómica: se aplican todas las rutas o ninguna.
          */
-        async function guardarActualizacionMultipleFirebase(actualizaciones) {
+        async function guardarActualizacionMultipleFirebase(actualizaciones, opciones) {
             await exigirSesionFirebase();
             if(!actualizaciones||typeof actualizaciones!=='object'||!Object.keys(actualizaciones).length) {
                 throw new Error('La actualización no contiene rutas para guardar.');
             }
+            if (!opciones?.fisico) {
+                if (Object.keys(actualizaciones).some(sgcMatEsRaiz)) await sgcMatCargarEstado();
+                const traducidas = {};
+                for (const [clave, valor] of Object.entries(actualizaciones)) {
+                    const t = sgcMatTraducir(clave, opciones);
+                    if (!t) traducidas[clave] = valor;
+                    else if (t.nivel) { if (valor !== null) throw new Error('Escritura sin materia no permitida en "' + clave + '".'); traducidas[clave] = null; }
+                    else traducidas[t.ruta] = valor;
+                }
+                actualizaciones = traducidas;
+            }
+            return await sgcActualizarFisico(actualizaciones);
+        }
+        async function sgcActualizarFisico(actualizaciones) {
             if(database) {
                 try {
                     await database.ref().update(actualizaciones);
@@ -4022,6 +4429,7 @@ video {
         }
 
         async function exigirSesionFirebase() {
+            if (SGC_CONSULTA) throw new Error('MODO_CONSULTA: estás consultando el período ' + SGC_CONSULTA.nombre + ' en solo lectura. Vuelve al período activo para guardar cambios.');
             const token=await obtenerAuthToken();
             const claims=decodificarClaimsFirebase(token);
             if(!token||claims.firebase?.sign_in_provider!=='password'||!claims.email) {
@@ -4032,8 +4440,17 @@ video {
         }
 
         /** Escribe (PUT) un nodo RTDB. Prioriza SDK, cae a REST. */
-        async function guardarValorFirebase(ruta, valor) {
+        async function guardarValorFirebase(ruta, valor, opciones) {
             await exigirSesionFirebase();
+            if (!opciones?.fisico && sgcMatEsRaiz(ruta)) await sgcMatCargarEstado();
+            const t = sgcMatTraducir(ruta, opciones);
+            if (t) {
+                if (t.nivel) { if (valor !== null) throw new Error('Escritura sin materia no permitida en "' + ruta + '".'); return await sgcBorrarFisico(t.ruta); }
+                return await sgcEscribirFisico(t.ruta, valor);
+            }
+            return await sgcEscribirFisico(ruta, valor);
+        }
+        async function sgcEscribirFisico(ruta, valor) {
             if (database) {
                 try {
                     await database.ref(ruta).set(valor);
@@ -4050,8 +4467,13 @@ video {
         }
 
         /** Elimina un nodo RTDB. Prioriza SDK, cae a REST. */
-        async function borrarValorFirebase(ruta) {
+        async function borrarValorFirebase(ruta, opciones) {
             await exigirSesionFirebase();
+            if (!opciones?.fisico && sgcMatEsRaiz(ruta)) await sgcMatCargarEstado();
+            const t = sgcMatTraducir(ruta, opciones);
+            return await sgcBorrarFisico(t ? t.ruta : ruta);
+        }
+        async function sgcBorrarFisico(ruta) {
             if (database) {
                 try {
                     await database.ref(ruta).remove();
@@ -4188,6 +4610,27 @@ video {
         // REST streaming usa el ID token Firebase que ya emplean las escrituras.
         // Los listeners del SDK inicializado sin Firebase Auth no heredan ese token.
         function escucharRTDBEnTiempoReal(ruta, aplicar, alError = null) {
+            if (!sgcMatEsRaiz(ruta)) return sgcEscucharFisico(ruta, aplicar, alError);
+            if (!SGC_MAT_ESTADO) {
+                // El estado de materias aún no se conoce: se registra el listener cuando se sepa.
+                let cancelar = null, cancelado = false;
+                sgcMatCargarEstado().then(() => { if (!cancelado) cancelar = escucharRTDBEnTiempoReal(ruta, aplicar, alError); }).catch(e => { try { alError?.(e); } catch (_) {} });
+                return () => { cancelado = true; try { cancelar?.(); } catch (_) {} };
+            }
+            if (!SGC_MAT_ESTADO.activo) return sgcEscucharFisico(ruta, aplicar, alError);
+            // Con materias activas se escucha el nodo que contiene todas las materias y se entrega
+            // solo la rebanada de la materia vigente en el momento de cada cambio.
+            const partes = sgcMatPartes(ruta), d = SGC_MAT_RAICES[partes[0]], largo = Math.min(partes.length, d + 1), resto = partes.slice(largo);
+            return sgcEscucharFisico(partes.slice(0, largo).join('/'), valor => {
+                let x = sgcMatRebanar(valor, d + 2 - largo, sgcMatId());
+                for (const seg of resto) { if (x === null || x === undefined || typeof x !== 'object') { x = null; break; } x = x[seg] ?? null; }
+                aplicar(x);
+            }, alError);
+        }
+        function sgcEscucharFisico(ruta, aplicar, alError = null) {
+            // Durante la consulta de un período anterior se ignoran las actualizaciones en vivo (al salir se recarga todo).
+            const aplicarOriginal = aplicar;
+            aplicar = (...args) => { if (SGC_CONSULTA) return; return aplicarOriginal(...args); };
             // Preferir el listener nativo autenticado: Realtime Database multiplexa
             // estas suscripciones por su conexión persistente y aplica reconexión/token.
             const authActual = typeof firebase !== 'undefined' && typeof firebase.auth === 'function' ? firebase.auth() : null;
@@ -4527,6 +4970,7 @@ video {
 
         // ==================== UI Y FILTROS ====================
         function actualizarSelectores() {
+            try { sgcMatPoblarSelectores(); } catch (e) { console.warn('[MATERIA] selectores:', e?.message || e); }
             let cursosSet = new Set(), paralelosSet = new Set();
             estudiantes.forEach(e => { if(e.curso) cursosSet.add(e.curso); });
             if(cursoActual && !cursosSet.has(cursoActual)) cursoActual = "";
@@ -6053,14 +6497,14 @@ video {
             const contenido = `
                 <div class="filtro">
                     <strong>Docente:</strong> ${escapeHtml(nombreDocenteConfigurado())}<br>
-                    <strong>Estudiante:</strong> ${escapeHtml(est?.nombre || reg.nombre || '')}<br>
+                    <strong>Estudiante:</strong> ${sgcNombreResaltado(est?.nombre || reg.nombre || '', reg.nota)}<br>
                     <strong>Curso/Paralelo:</strong> ${escapeHtml(est?.curso||'')} "${escapeHtml(est?.paralelo||'')}"<br>
                     <strong>Período:</strong> ${escapeHtml(t?.label||'')} — <strong>${escapeHtml(etiquetaCampo)}</strong>${esInsumoTest ? ' (🧪 Test)' : ''}<br>
                     <strong>Inicio:</strong> ${escapeHtml(horaIni)} &nbsp; <strong>Fin:</strong> ${escapeHtml(horaFin)}
                 </div>
                 ${reg.motivoSalida ? `<div class="filtro" style="background:#fef2f2;border-color:#fecaca;color:#991b1b"><strong>⚠️ Finalizado/a automáticamente:</strong> ${escapeHtml(reg.motivoSalida)}</div>` : ''}
                 <table>
-                    <tr><th style="width:180px">Nota obtenida</th><td><strong style="font-size:16px">${formatearNota(reg.nota)} / 10</strong></td></tr>
+                    <tr><th style="width:180px">Nota obtenida</th><td${sgcClaseNotaBaja(reg.nota)}><strong style="font-size:16px">${formatearNota(reg.nota)} / 10</strong></td></tr>
                     <tr><th>Aciertos</th><td>${reg.correctas} de ${reg.total} (${puntosPorAcierto} pts por acierto)</td></tr>
                 </table>
                 <h2>Detalle de respuestas</h2>
@@ -6092,7 +6536,7 @@ video {
             const contenido = `
                 <div class="filtro">
                     <strong>Docente:</strong> ${escapeHtml(nombreDocenteConfigurado())}<br>
-                    <strong>Estudiante:</strong> ${escapeHtml(est?.nombre || reg.nombre || '')}<br>
+                    <strong>Estudiante:</strong> ${sgcNombreResaltado(est?.nombre || reg.nombre || '', reg.nota)}<br>
                     <strong>Curso/Paralelo:</strong> ${escapeHtml(est?.curso||'')} "${escapeHtml(est?.paralelo||'')}"<br>
                     <strong>Período:</strong> Examen Supletorio (Anual)<br>
                     <strong>Promedio anual previo:</strong> ${(reg.promedioAnualPrevio !== null && reg.promedioAnualPrevio !== undefined) ? formatearNota(reg.promedioAnualPrevio) : '-'} &nbsp; <strong>Resultado:</strong> ${aprobo ? '✅ Aprueba la materia' : '⛔ Pierde la materia'}<br>
@@ -6100,7 +6544,7 @@ video {
                 </div>
                 ${reg.motivoSalida ? `<div class="filtro" style="background:#fef2f2;border-color:#fecaca;color:#991b1b"><strong>⚠️ Finalizado/a automáticamente:</strong> ${escapeHtml(reg.motivoSalida)}</div>` : ''}
                 <table>
-                    <tr><th style="width:180px">Nota obtenida</th><td><strong style="font-size:16px">${formatearNota(reg.nota)} / 10</strong></td></tr>
+                    <tr><th style="width:180px">Nota obtenida</th><td${sgcClaseNotaBaja(reg.nota)}><strong style="font-size:16px">${formatearNota(reg.nota)} / 10</strong></td></tr>
                     <tr><th>Aciertos</th><td>${reg.correctas} de ${reg.total} (${puntosPorAcierto} pts por acierto)</td></tr>
                 </table>
                 <h2>Detalle de respuestas</h2>
@@ -6116,6 +6560,9 @@ video {
             document.querySelectorAll('.sgc-fw:not(.hidden)').forEach(w => sgcFwCerrar(w.id));
             document.querySelectorAll('[id^="screen-"]').forEach(el => el.classList.add('hidden'));
             document.getElementById(id).classList.remove('hidden');
+            // El control de institución es solo del docente: no se muestra a estudiantes.
+            const chipInst = document.getElementById('sgc-cambiar-institucion');
+            if (chipInst) chipInst.style.display = (id === 'screen-docente-login' || id === 'screen-docente-panel') ? '' : 'none';
         }
         function volverAlInicio() {
             detenerTimerPreguntaExamen();
@@ -6178,6 +6625,7 @@ video {
             mostrarPantalla('screen-login');
         }
         function switchTab(tab) {
+            if (SGC_CONSULTA && !['cuadro', 'asistencia'].includes(tab)) { alert('En la consulta de un período anterior solo están disponibles el Cuadro General y los reportes de asistencia. Vuelve al período activo para usar el resto.'); return; }
             document.getElementById('tab-asistencia').classList.toggle('hidden', tab !== 'asistencia');
             document.getElementById('tab-npt').classList.toggle('hidden', tab !== 'npt');
             document.getElementById('tab-cuadro').classList.toggle('hidden', tab !== 'cuadro');
@@ -6796,6 +7244,7 @@ video {
             catch(e) { console.warn('[NPT] Lectura delimitada denegada en '+ruta+':',e?.message||e); return null; }
         }
         async function cargarDatosEstudianteNPT(cedula) {
+            await sgcMatCargarEstado(); sgcMatPoblarSelectores();
             const est=estudiantes.find(x=>x.cedula===normalizarCedula(cedula));
             if(!est) throw new Error('No se pudo delimitar la carga NPT al estudiante autenticado.');
             const cursos=nptAliasCurso(est.curso),paralelos=nptAliasParalelo(est.paralelo),cruces=[];
@@ -6849,6 +7298,7 @@ video {
         // Carga selectiva para el aula del estudiante: un trimestre y un tipo de evaluación.
         // Lee rutas hijas de RTDB para evitar transferir los otros trimestres y sus bancos.
         async function cargarDatosEstudianteNPTFiltrado(cedula, filtro = {}) {
+            await sgcMatCargarEstado(); sgcMatPoblarSelectores();
             const est = estudiantes.find(x => x.cedula === normalizarCedula(cedula));
             if (!est) throw new Error('No se pudo delimitar la carga académica al estudiante autenticado.');
             const trimestre = Math.max(1, Math.min(3, Number(filtro.trimestre) || 1));
@@ -6920,6 +7370,8 @@ video {
         }
 
         async function iniciarModuloNPT() {
+            await sgcMatCargarEstado();
+            sgcMatPoblarSelectores();
             if(!esSesionDocenteFirebase()) {
                 const cedula = estudianteActual?.cedula || estudiantes[0]?.cedula || '';
                 if (nptFiltroCargaEstudiante) await cargarDatosEstudianteNPTFiltrado(cedula, nptFiltroCargaEstudiante);
@@ -7237,7 +7689,8 @@ video {
             celularRepAyuda.textContent = estudianteActual.repCelular ? 'Celular registrado; solo lectura.' : 'No hay un celular registrado. Ingresa uno para guardarlo en la ficha.';
             document.getElementById('npt-solicitud-rec-email-est').value = estudianteActual.correo || '';
             const selectAsignatura = document.getElementById('npt-solicitud-rec-asignatura');
-            const asignaturas = [...new Set((horarioDocente || []).filter(x => x.curso === estudianteActual.curso && x.paralelo === estudianteActual.paralelo).map(x => texto(x.asignatura).trim()).filter(Boolean))]
+            const asignaturas = (SGC_MAT_ESTADO?.activo && SGC_MAT_ACTUAL) ? [SGC_MAT_ACTUAL]   // con materias activas la solicitud es de la materia vigente
+                : [...new Set((horarioDocente || []).filter(x => x.curso === estudianteActual.curso && x.paralelo === estudianteActual.paralelo).map(x => texto(x.asignatura).trim()).filter(Boolean))]
                 .sort((a,b) => a.localeCompare(b,'es'));
             const maximoConfigurado = nptMaxSolicitudesRecuperacionConfigurado();
             const materiasConCupo = maximoConfigurado
@@ -9697,6 +10150,12 @@ video {
             const fila = document.getElementById('cuadro-general-thead-row');
             if (!fila) return;
             fila.querySelectorAll('.npt-th-insumo-dinamico').forEach(el => el.remove());
+            // Los porcentajes de los encabezados salen de la fórmula configurada (no son fijos).
+            const pesoExamenCfg = Math.min(100, Math.max(0, numero((formulaPromedioEfectiva() || FORMULA_DEFECTO).examen, 30)));
+            const pct = x => String(Number(x.toFixed(1)));
+            const thIns = document.getElementById('cuadro-th-insumos'), thExa = document.getElementById('cuadro-th-examen');
+            if (thIns) thIns.textContent = `Promedio de insumos (${pct(100 - pesoExamenCfg)}%)`;
+            if (thExa) thExa.textContent = `📝 Examen (${pct(pesoExamenCfg)}%)`;
             const referencia = fila.querySelector('.npt-th-cuadro-fijo');
             columnas.forEach(col => {
                 const th = document.createElement('th');
@@ -12371,7 +12830,7 @@ video {
         }
         function sgcFilasReporteHtml(titulo, contenido) {
             const doc = new DOMParser().parseFromString('<!doctype html><html><body><main>' + contenido + '</main></body></html>', 'text/html');
-            const filas = [[titulo], ['Docente', nombreDocenteConfigurado()], ['Generado', nptFormatoFechaHora(new Date())], []];
+            const filas = [[titulo], ['Docente', nombreDocenteConfigurado()], ['Período académico', periodoReporteTexto()], ['Generado', nptFormatoFechaHora(new Date())], []];
             doc.querySelectorAll('h1,h2,h3,p,.filtro,table').forEach(nodo => {
                 if (nodo.tagName === 'TABLE') {
                     nodo.querySelectorAll('tr').forEach(tr => {
@@ -12445,10 +12904,17 @@ video {
             }
             abrirPrevisualizacionFilas(nombreArchivo, filas, ventanaPreabierta, metadatos);
         }
-        function abrirPrevisualizacionFilas(nombreArchivo,filas,ventanaPreabierta=null,metadatos=[]) {
+        async function abrirPrevisualizacionFilas(nombreArchivo,filas,ventanaPreabierta=null,metadatos=[]) {
             if(!Array.isArray(filas)||!filas.length){alert('La hoja de cálculo no contiene filas para previsualizar.');return;}
             const nombre=sgcNombreXlsx(nombreArchivo||'reporte.xlsx');
             const titulo=nombre.replace(/\.xlsx$/i,'').replace(/[_-]+/g,' ');
+            const ocultas = await sgcSeleccionarColumnas(titulo, filas[0]);
+            if (ocultas === null) { if (ventanaPreabierta && !ventanaPreabierta.closed) ventanaPreabierta.close(); return; }
+            if (ocultas.length) {
+                const quitar = new Set(filas[0].map((h, i) => ocultas.includes(sgcEtiquetaColumna(h)) ? i : -1).filter(i => i >= 0));
+                filas = filas.map(f => f.filter((_, i) => !quitar.has(i)));
+            }
+            metadatos = [['Período académico', periodoReporteTexto()], ...metadatos.filter(m => !/^per[ií]odo/i.test(String(m[0] || '')))];
             const filasXlsx = [...metadatos.map(f => f.slice()), [] , ...filas.map(f => f.slice())];
             const filaCabecera = metadatos.length + 1;
             filasXlsx[filaCabecera].__cabecera = true;
@@ -12456,14 +12922,57 @@ video {
             const cab=filas[0];
             const th=cab.map(v=>'<th>'+escapeHtml(v)+'</th>').join('');
             const tbody=filas.slice(1).map(f=>'<tr>'+cab.map((_,i)=>'<td>'+escapeHtml(f[i]??'')+'</td>').join('')+'</tr>').join('');
-            const metaHtml=metadatos.length?'<div class="filtro">'+metadatos.map(f=>'<div><strong>'+escapeHtml(f[0])+':</strong> '+escapeHtml(f[1])+'</div>').join('')+'</div>':'';
+            const metaHtml=metadatos.length>1?'<div class="filtro">'+metadatos.slice(1).map(f=>'<div><strong>'+escapeHtml(f[0])+':</strong> '+escapeHtml(f[1])+'</div>').join('')+'</div>':'';
             const contenido='<div class="actions"><a class="xlsx-download" href="'+urlXlsx+'" download="'+escapeHtml(nombre)+'">📊 Descargar hoja de cálculo (.xlsx)</a></div>'+
                 metaHtml+'<div class="csv-table-wrap"><table class="csv-table"><thead><tr>'+th+'</tr></thead><tbody>'+tbody+'</tbody></table></div>'+
-                '<style>@page{size:landscape;margin:8mm}.csv-table-wrap{overflow-x:auto}table.csv-table{table-layout:auto;font-size:8px}.csv-table th,.csv-table td{padding:3px 4px;font-size:8px}@media print{.csv-table-wrap{overflow:visible}table.csv-table{width:100%;table-layout:fixed}}.xlsx-download{display:inline-block;background:#047857;color:#fff;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:700}</style>';
+                '<style>@page{size:landscape;margin:8mm}.csv-table-wrap{overflow-x:auto}table.csv-table{font-size:9px}.csv-table th,.csv-table td{padding:3px 6px;font-size:9px}@media print{.csv-table-wrap{overflow:visible}}.xlsx-download{display:inline-block;background:#047857;color:#fff;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:700}</style>';
             const html=documentoReporte(titulo,contenido,'landscape');
             const win=ventanaPreabierta&&!ventanaPreabierta.closed?ventanaPreabierta:window.open('','_blank');
             if(win&&!win.closed){win.document.open();win.document.write(html);win.document.close();win.focus();win.addEventListener('beforeunload',()=>URL.revokeObjectURL(urlXlsx),{once:true});return;}
             mostrarReporteEnModal(html,()=>URL.revokeObjectURL(urlXlsx));
+        }
+        // Clasifica cada celda por la longitud de su contenido para que las columnas se ajusten a él:
+        // textos cortos en una línea (nw), números centrados (num) y textos largos con ajuste de línea (largo).
+        // Resaltado de rendimiento: notas inferiores a 7 (criterio indicado por el docente).
+        const SGC_NOTA_BAJA = 7;
+        function sgcNotaEsBaja(n) { const v = Number(n); return n !== null && n !== undefined && n !== '' && Number.isFinite(v) && v < SGC_NOTA_BAJA; }
+        function sgcClaseNotaBaja(n) { return sgcNotaEsBaja(n) ? ' class="nota-baja"' : ''; }
+        function sgcNombreResaltado(nombre, n) { return sgcNotaEsBaja(n) ? '<span class="est-bajo">' + escapeHtml(nombre) + '</span>' : escapeHtml(nombre); }
+        // En las tablas de notas (clase reporte-notas-curso): marca las notas < 7 y el nombre del estudiante de esa fila.
+        function sgcResaltarNotasBajas(tabla) {
+            const filas = [...tabla.rows]; if (filas.length < 2) return 0;
+            const cab = [...filas[0].cells].map(c => sgcEtiquetaColumna(c.textContent));
+            const colEst = cab.findIndex(c => /^estudiante$/i.test(c)); if (colEst < 0) return 0;
+            let estudiantesBajos = 0;
+            filas.slice(1).forEach(f => {
+                let bajo = false;
+                [...f.cells].forEach((c, i) => {
+                    if (i === colEst || /^#$/.test(cab[i] || '')) return;
+                    const m = /^(\d+(?:[.,]\d+)?)\s*↻?$/.exec((c.textContent || '').trim());
+                    if (m && Number(m[1].replace(',', '.')) < SGC_NOTA_BAJA) { c.classList.add('nota-baja'); bajo = true; }
+                });
+                if (bajo && f.cells[colEst]) { f.cells[colEst].classList.add('est-bajo'); estudiantesBajos++; }
+            });
+            return estudiantesBajos;
+        }
+        function sgcAjustarTablasReporte(html) {
+            const doc = new DOMParser().parseFromString('<!doctype html><html><body>' + html + '</body></html>', 'text/html');
+            doc.querySelectorAll('table').forEach(t => {
+                t.classList.add('sgc-tabla');
+                if (t.classList.contains('reporte-notas-curso') && sgcResaltarNotasBajas(t) > 0 && !t.nextElementSibling?.classList?.contains('leyenda-bajo')) {
+                    const ley = doc.createElement('p'); ley.className = 'meta leyenda-bajo';
+                    ley.innerHTML = '<span class="est-bajo">Resaltado en rojo</span>: estudiantes con alguna nota inferior a ' + SGC_NOTA_BAJA + ' (la nota se muestra en rojo).';
+                    t.insertAdjacentElement('afterend', ley);
+                }
+                t.querySelectorAll('th,td').forEach(c => {
+                    const copia = c.cloneNode(true); copia.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+                    const txt = (copia.textContent || '').trim();
+                    const maxLinea = txt.split('\n').reduce((m, l) => Math.max(m, l.trim().length), 0);
+                    if (txt && /^[\d.,%\s↻\-–\/+()]+$/.test(txt)) c.classList.add('num');
+                    c.classList.add(maxLinea <= 30 ? 'nw' : 'largo');
+                });
+            });
+            return doc.body.innerHTML;
         }
         function documentoReporte(titulo, contenido, orientacion = 'portrait') {
             return `<!DOCTYPE html>
@@ -12481,21 +12990,22 @@ video {
         .filtro { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin: 12px 0; font-size: 12px; }
         .actions { margin: 14px 0; }
         button { background: #0369a1; border: 0; color: white; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
-        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; font-size: 11px; table-layout: fixed; }
-        th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal; line-height: 1.25; }
-        th { background: #e0f2fe; color: #0c4a6e; }
-        tr:nth-child(even) { background: #f8fafc; }
+        table { border-collapse: collapse; width: auto; max-width: 100%; margin: 0 0 16px; font-size: 11px; table-layout: auto; }
+        th, td { border: 1px solid #d5dee9; padding: 4px 8px; text-align: left; vertical-align: middle; line-height: 1.3; }
+        th { background: #e0f2fe; color: #0c4a6e; font-weight: 700; font-size: 10.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        tr:nth-child(even) td { background: #f6f9fc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        table td.nota-baja { color: #b91c1c; font-weight: 700; background: #fef2f2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        table td.est-bajo, span.est-bajo { background: #fecaca; color: #7f1d1d; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        span.est-bajo { padding: 0 4px; border-radius: 3px; }
+        table td.est-falta, span.est-falta { background: #fecaca; color: #7f1d1d; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        table td.est-justificada, span.est-justificada { background: #fef3c7; color: #78350f; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        span.est-falta, span.est-justificada { padding: 0 4px; border-radius: 3px; }
+        th.nw, td.nw { white-space: nowrap; }
+        th.largo, td.largo { white-space: normal; overflow-wrap: anywhere; min-width: 180px; max-width: 420px; vertical-align: top; }
+        th.num, td.num, .center { text-align: center; }
         .right { text-align: right; }
-        .center { text-align: center; }
-        .col-num { width: 34px; }
-        .col-nombre { width: 34%; }
-        .col-cedula { width: 86px; }
-        .col-correo { width: 20%; }
-        .col-fecha { width: 125px; }
-        .col-nota { width: 70px; }
-        .col-abrev { width: 70px; text-align: center; font-weight: bold; }
-        .col-cantidad { width: 80px; text-align: center; }
-        .col-porcentaje { width: 80px; text-align: center; }
+        .col-abrev { text-align: center; font-weight: bold; }
+        .col-cantidad, .col-porcentaje { text-align: center; }
         .resumen { margin-top: 22px; page-break-inside: avoid; }
         @page { size: ${orientacion}; margin: ${orientacion === 'landscape' ? '8mm' : '12mm'}; }
         @media print {
@@ -12512,10 +13022,11 @@ video {
     <header>
         <h1>${escapeHtml(titulo)}</h1>
         <div class="meta"><strong>Docente:</strong> ${escapeHtml(nombreDocenteConfigurado())}</div>
+        <div class="meta"><strong>Período académico:</strong> ${escapeHtml(periodoReporteTexto())}</div>
         <div class="meta">Generado: ${escapeHtml(nptFormatoFechaHora(new Date()))}</div>
     </header>
     <div class="actions"><button onclick="window.print()">Imprimir / Guardar PDF</button></div>
-    ${sgcQuitarContenidoActivo(contenido)}
+    ${sgcAjustarTablasReporte(sgcQuitarContenidoActivo(contenido))}
 
 </body>
 </html>`;
@@ -12551,8 +13062,94 @@ video {
             });
             return doc.body.innerHTML;
         }
-        function abrirODescargarReporte(titulo, contenido, nombreArchivo, orientacion = 'portrait', ventanaPreabierta = null) {
-            const contenidoLimpio = sgcSanearReporteHtml(titulo, contenido);
+        // ==================== Selección de columnas e identificación del período en reportes ====================
+        // Autor del sistema: Mgt. César Godoy R.
+        const SGC_COLUMNAS_FIJAS = /^(#|estudiantes?|n[oó]mina|nombres?|n[º°]\.?)$/i;
+        function periodoReporteTexto() { return String(cfgPeriodoActivo?.nombre || '').trim() || 'No configurado'; }
+        function sgcEtiquetaColumna(t) { return String(t ?? '').replace(/\s+/g, ' ').trim(); }
+        function sgcClaveColumnasReporte(titulo) {
+            return String(titulo || 'reporte').split(/\s[—–-]\s/)[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[0-9]+/g, '').replace(/[^a-z]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'reporte';
+        }
+        function sgcLeerColumnasOcultas(clave) {
+            try { const m = JSON.parse(localStorage.getItem('sgcColumnasReporte') || '{}'); return Array.isArray(m[clave]) ? m[clave].map(String) : []; } catch (_) { return []; }
+        }
+        function sgcGuardarColumnasOcultas(clave, lista) {
+            try { const m = JSON.parse(localStorage.getItem('sgcColumnasReporte') || '{}'); m[clave] = lista; localStorage.setItem('sgcColumnasReporte', JSON.stringify(m)); } catch (_) {}
+        }
+        // Ventana con una casilla por columna. Devuelve la lista de etiquetas OCULTAS, o null si se cancela.
+        // Las columnas de identificación (#, Estudiante, Nómina) no se pueden quitar.
+        function sgcSeleccionarColumnas(titulo, etiquetas) {
+            const unicas = [...new Set((etiquetas || []).map(sgcEtiquetaColumna).filter(Boolean))];
+            if (!unicas.some(e => !SGC_COLUMNAS_FIJAS.test(e))) return Promise.resolve([]);
+            const clave = sgcClaveColumnasReporte(titulo);
+            const previas = new Set(sgcLeerColumnasOcultas(clave));
+            return new Promise(resolve => {
+                document.getElementById('sgc-selector-columnas')?.remove();
+                const capa = document.createElement('div');
+                capa.id = 'sgc-selector-columnas'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Columnas del reporte');
+                capa.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif';
+                const caja = document.createElement('div');
+                caja.style.cssText = 'background:#fff;color:#0f172a;border-radius:14px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+                const h = document.createElement('h2'); h.textContent = 'Columnas a imprimir'; h.style.cssText = 'font-size:17px;font-weight:700;margin:0 0 2px';
+                const sub = document.createElement('p'); sub.textContent = String(titulo || 'Reporte') + ' · Período: ' + periodoReporteTexto(); sub.style.cssText = 'font-size:12px;color:#475569;margin:0 0 12px';
+                caja.append(h, sub);
+                const cajas = [];
+                unicas.forEach(et => {
+                    const fija = SGC_COLUMNAS_FIJAS.test(et);
+                    const lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;padding:7px 4px;font-size:14px;' + (fija ? 'color:#64748b' : 'cursor:pointer');
+                    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = fija || !previas.has(et); cb.disabled = fija; cb.dataset.etiqueta = et;
+                    const tx = document.createElement('span'); tx.textContent = et + (fija ? ' (obligatoria)' : '');
+                    lab.append(cb, tx); caja.appendChild(lab); cajas.push(cb);
+                });
+                const aviso = document.createElement('p'); aviso.style.cssText = 'font-size:12px;color:#b91c1c;margin:8px 0 0;min-height:16px'; aviso.setAttribute('role', 'alert');
+                const fila = document.createElement('div'); fila.style.cssText = 'display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap';
+                const izq = document.createElement('div'); izq.style.cssText = 'display:flex;gap:6px';
+                const mk = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font:600 12px system-ui,sans-serif;cursor:pointer'; b.addEventListener('click', f); return b; };
+                izq.append(mk('Marcar todas', () => cajas.forEach(c => { c.checked = true; })), mk('Solo obligatorias', () => cajas.forEach(c => { c.checked = c.disabled; })));
+                const der = document.createElement('div'); der.style.cssText = 'display:flex;gap:6px';
+                const cerrar = r => { document.removeEventListener('keydown', alTecla, true); capa.remove(); resolve(r); };
+                const cancelar = mk('Cancelar', () => cerrar(null));
+                const ok = mk('Generar reporte', () => {
+                    if (!cajas.some(c => c.checked)) { aviso.textContent = 'Selecciona al menos una columna.'; return; }
+                    const ocultas = cajas.filter(c => !c.checked).map(c => c.dataset.etiqueta);
+                    sgcGuardarColumnasOcultas(clave, ocultas); cerrar(ocultas);
+                });
+                ok.style.cssText = 'padding:6px 14px;border:0;border-radius:8px;background:#0369a1;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer';
+                const alTecla = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); cerrar(null); } };
+                document.addEventListener('keydown', alTecla, true);
+                der.append(cancelar, ok); fila.append(izq, der); caja.append(aviso, fila); capa.appendChild(caja); document.body.appendChild(capa);
+                ok.focus();
+            });
+        }
+        // Tablas de datos con una sola fila de encabezado y sin celdas combinadas (las de resumen quedan fuera).
+        function sgcTablasSeleccionables(doc) {
+            return [...doc.querySelectorAll('table')].filter(t => {
+                if (t.closest('.resumen')) return false;
+                const filas = [...t.rows]; if (filas.length < 2) return false;
+                const c0 = [...filas[0].cells]; if (c0.length < 2 || !c0.every(c => c.tagName === 'TH')) return false;
+                return filas.every(r => r.cells.length === c0.length && [...r.cells].every(c => c.colSpan <= 1 && c.rowSpan <= 1));
+            });
+        }
+        // Devuelve el HTML sin las columnas descartadas por el usuario, o null si canceló.
+        async function sgcAplicarSeleccionColumnas(titulo, contenido) {
+            const doc = new DOMParser().parseFromString('<!doctype html><html><body>' + contenido + '</body></html>', 'text/html');
+            const tablas = sgcTablasSeleccionables(doc);
+            if (!tablas.length) return contenido;
+            const etiquetas = []; tablas.forEach(t => [...t.rows[0].cells].forEach(c => etiquetas.push(c.textContent)));
+            const ocultas = await sgcSeleccionarColumnas(titulo, etiquetas);
+            if (ocultas === null) return null;
+            if (!ocultas.length) return contenido;
+            tablas.forEach(t => {
+                const quitar = [...t.rows[0].cells].map((c, i) => ocultas.includes(sgcEtiquetaColumna(c.textContent)) ? i : -1).filter(i => i >= 0).sort((a, b) => b - a);
+                if (quitar.length === t.rows[0].cells.length) { t.remove(); return; }
+                [...t.rows].forEach(r => quitar.forEach(i => r.cells[i]?.remove()));
+            });
+            return doc.body.innerHTML;
+        }
+        async function abrirODescargarReporte(titulo, contenido, nombreArchivo, orientacion = 'portrait', ventanaPreabierta = null) {
+            let contenidoLimpio = sgcSanearReporteHtml(titulo, contenido);
+            contenidoLimpio = await sgcAplicarSeleccionColumnas(titulo, contenidoLimpio);
+            if (contenidoLimpio === null) { if (ventanaPreabierta && !ventanaPreabierta.closed) ventanaPreabierta.close(); return; }
             const filasExcel = sgcFilasReporteHtml(titulo, contenidoLimpio);
             const nombreHoja = sgcNombreXlsx(nombreArchivo);
             const urlHoja = URL.createObjectURL(sgcCrearXlsx(filasExcel, false));
@@ -12627,12 +13224,10 @@ video {
             if (!alumnos.length) { alert('No hay estudiantes para generar el reporte con los filtros actuales.'); return; }
             const t = trimestresEfectivos().find(x => x.num === numTrim);
             if (!t) { alert('No se encontró el trimestre seleccionado.'); return; }
-            const periodo = cfgPeriodoActivo?.nombre || 'Período no configurado';
-            let html = `<div class="filtro"><strong>Período académico:</strong> ${escapeHtml(periodo)}<br><strong>Trimestre:</strong> ${escapeHtml(t.label)}${t.meses ? ' ('+escapeHtml(t.meses)+')' : ''}<br><strong>Estudiantes incluidos:</strong> ${alumnos.length}<br><strong>Solicitudes de recuperación aprobadas en el trimestre:</strong> ${alumnos.reduce((total, e) => total + nptConteoSolicitudesAprobadas(e.cedula, t.num), 0)}</div>
+            let html = `<div class="filtro"><strong>Trimestre:</strong> ${escapeHtml(t.label)}${t.meses ? ' ('+escapeHtml(t.meses)+')' : ''}<br><strong>Estudiantes incluidos:</strong> ${alumnos.length}<br><strong>Solicitudes de recuperación aprobadas en el trimestre:</strong> ${alumnos.reduce((total, e) => total + nptConteoSolicitudesAprobadas(e.cedula, t.num), 0)}</div>
                 <style>
-                    .reporte-notas-curso{table-layout:auto}
-                    .reporte-notas-curso th,.reporte-notas-curso td{text-align:center;vertical-align:middle}
-                    .reporte-notas-curso th:nth-child(2),.reporte-notas-curso td:nth-child(2){text-align:left;min-width:180px}
+                                        .reporte-notas-curso th,.reporte-notas-curso td{text-align:center;vertical-align:middle}
+                    .reporte-notas-curso th:nth-child(2),.reporte-notas-curso td:nth-child(2){text-align:left}
                     .reporte-notas-curso thead{display:table-header-group}
                     .reporte-notas-curso tr{break-inside:avoid;page-break-inside:avoid}
                     .reporte-notas-pendiente{color:#64748b;font-style:italic;font-size:10px}
@@ -12898,7 +13493,7 @@ video {
                 celdaExamen = `<td>${efectiva === null ? '<span class="reporte-notas-pendiente">Pendiente</span>' : `${formatearNota(efectiva)}${rec !== null ? ' ↻' : ''}`}</td>`;
             }
             const html = `<div class="filtro"><strong>Estudiante:</strong> ${escapeHtml(est.nombre)}<br><strong>Curso:</strong> ${escapeHtml(est.curso || '-')} · <strong>Paralelo:</strong> ${escapeHtml(est.paralelo || '-')}<br><strong>Materia:</strong> ${escapeHtml(asignaturasReporteCurso(est.curso, est.paralelo))}<br><strong>Período:</strong> ${escapeHtml(cfgPeriodoActivo?.nombre || 'No configurado')} · <strong>Trimestre:</strong> ${escapeHtml(t.label)}${t.meses ? ' ('+escapeHtml(t.meses)+')' : ''}<br><strong>Solicitudes de recuperación aprobadas:</strong> ${nptConteoSolicitudesAprobadas(est.cedula, t.num)}</div>
-                <style>.reporte-notas-curso{table-layout:auto}.reporte-notas-curso th,.reporte-notas-curso td{text-align:center;vertical-align:middle}.reporte-notas-curso th:nth-child(2),.reporte-notas-curso td:nth-child(2){text-align:left;min-width:180px}.reporte-notas-pendiente{color:#64748b;font-style:italic;font-size:10px}</style>
+                <style>.reporte-notas-curso th,.reporte-notas-curso td{text-align:center;vertical-align:middle}.reporte-notas-curso th:nth-child(2),.reporte-notas-curso td:nth-child(2){text-align:left}.reporte-notas-pendiente{color:#64748b;font-style:italic;font-size:10px}</style>
                 <table class="reporte-notas-curso"><thead><tr><th>#</th><th>Estudiante</th>${columnas}${examenActivo ? '<th>Nota de examen</th>' : ''}</tr></thead><tbody><tr><td>1</td><td>${escapeHtml(est.nombre)}</td>${celdas}${celdaExamen}</tr></tbody></table>
                 <p class="meta">Las notas de insumos se muestran cuando están verificadas por el docente. «Pendiente» indica que aún no hay una calificación docente confirmada. ↻ señala que se aplicó una recuperación.</p>`;
             abrirODescargarReporte(`Reporte de notas individual — ${t.label}`, html, `reporte_notas_individual_t${t.num}_${fechaArchivo()}.html`, 'landscape');
@@ -12983,7 +13578,7 @@ video {
             }
         }
         async function sincronizarMaximoPeriodoActivoParaLecturaEstudiante() {
-            if (!esSesionDocenteFirebase() || !cfgPeriodoActivo?.nombre || !nptMaxSolicitudesRecuperacionConfigurado()) return;
+            if (SGC_CONSULTA || !esSesionDocenteFirebase() || !cfgPeriodoActivo?.nombre || !nptMaxSolicitudesRecuperacionConfigurado()) return;
             if (Number(cfgPeriodoActivo.maxSolicitudesRecuperacionAnuales) === cfgMaxSolicitudesRecuperacion) return;
             try {
                 await guardarValorFirebase('configuracion/periodoActivo/maxSolicitudesRecuperacionAnuales', cfgMaxSolicitudesRecuperacion);
@@ -13016,11 +13611,12 @@ video {
                 // de una sola vez configuración extensa (por ejemplo, el historial curricular).
                 const campos = opciones.soloEsencialEstudiante && !esSesionDocenteFirebase()
                     ? ['periodoActivo','trimestres','trimestresPorPeriodo','formulaPromedio','perfilInstitucional','perfilDocente','firmaDocente','horarioDocente','logoReporte','reglasEvaluacion']
-                    : ['periodoActivo','trimestres','trimestresPorPeriodo','formulaPromedio','perfilInstitucional','perfilDocente','firmaDocente','planificacionesCurriculares','calendarioAcademico','horarioDocente','contadores','logoReporte','reglasEvaluacion','estructuraAcademica'];
+                    : ['periodoActivo','trimestres','trimestresPorPeriodo','formulaPromedio','perfilInstitucional','perfilDocente','firmaDocente','planificacionesCurriculares','periodos','calendarioAcademico','horarioDocente','contadores','logoReporte','reglasEvaluacion','estructuraAcademica'];
                 const cfg = await leerCamposConfiguracionFirebase(campos, campo =>
                     leerValorRutaFirebase(`configuracion/${campo}`)
                 );
                 cfgPeriodoActivo = (cfg && cfg.periodoActivo) || null;
+                if (esSesionDocenteFirebase()) cfgPeriodos = (cfg && cfg.periodos && typeof cfg.periodos === 'object') ? cfg.periodos : {};
                 await cargarMaxSolicitudesRecuperacionPeriodoActivo();
                 await sincronizarMaximoPeriodoActivoParaLecturaEstudiante();
                 cfgTrimestresLegacy = (cfg && cfg.trimestres) || null;
@@ -13053,6 +13649,7 @@ video {
                 if (opciones.soloEsencialEstudiante && !esSesionDocenteFirebase()) {
                     horarioDocente = Array.isArray(cfg && cfg.horarioDocente) ? cfg.horarioDocente.map(x => ({...x, dia: normalizarDiaHorario(x.dia), bloque: Number(x.bloque || HORARIO_BLOQUES.find(b => b.hora === x.hora)?.id || 0), asignatura: String(x.asignatura || '').trim()})).filter(x => HORARIO_DIAS.includes(x.dia) && x.hora && x.curso && x.paralelo) : [];
                 }
+                try { sgcMatAlCambiarHorario(); } catch (e) { console.warn('[MATERIA] horario:', e?.message || e); }
             } catch(e) {
                 console.warn('No se pudo cargar configuración del sistema:', e);
                 try {
@@ -13719,6 +14316,7 @@ video {
 
         function renderTabConfiguracion() {
             refrescarVistaLogoReporte();
+            try { sgcMatRenderEstadoConfig(); } catch (e) { console.warn('[MATERIA] config:', e?.message || e); }
             const inputNombreInstitucion = document.getElementById('cfg-institucion-nombre');
             const inputDominioInstitucion = document.getElementById('cfg-institucion-dominio');
             if (inputNombreInstitucion) inputNombreInstitucion.value = texto(cfgPerfilInstitucional?.nombre).trim();
@@ -13740,6 +14338,7 @@ video {
                 : '<span class="text-slate-400">No hay período activo configurado</span>';
             // Badges de período (encabezado público y header del panel)
             actualizarBadgePeriodo();
+            renderPeriodosAcademicos();
 
             // Trimestres
             const listaT = document.getElementById('cfg-trimestres-lista');
@@ -13970,6 +14569,7 @@ video {
             // El calendario mensual fue retirado del módulo de asistencia.
             // Las excepciones no laborables se administran en Configuración > Calendario académico.
             actualizarEstadoFechaAsistencia();
+            poblarFiltrosReporteAsistencia();
         }
         function asistenciaMoverMes(delta) { return; }
         async function asistenciaSeleccionarFecha(fecha) {
@@ -14148,11 +14748,48 @@ video {
                 if(btn){btn.disabled=false;btn.textContent=textoBtn;}
             }
         }
+        // Clases del horario que caen dentro del rango de fechas (solo días laborables del calendario académico).
+        // Sin rango válido devuelve todo el horario.
+        function horarioEnRangoAsistencia(desde, hasta) {
+            if (!desde || !hasta || desde > hasta) return horarioDocente.slice();
+            const dias = new Set();
+            for (let d = new Date(desde + 'T12:00:00'), fin = new Date(hasta + 'T12:00:00'), n = 0; d <= fin && n < 800; d.setDate(d.getDate() + 1), n++) {
+                const f = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                if (fechaEsLaborable(f)) dias.add(normalizarDiaHorario(asistenciaDia(f)));
+            }
+            return horarioDocente.filter(x => dias.has(normalizarDiaHorario(x.dia)));
+        }
+        // Cursos y paralelos con clase en el rango de fechas elegido (conserva la selección si sigue siendo válida).
+        function poblarFiltrosReporteAsistencia() {
+            const selC = document.getElementById('asistencia-reporte-curso'), selP = document.getElementById('asistencia-reporte-paralelo');
+            if (!selC || !selP) return;
+            const desdeEl = document.getElementById('asistencia-reporte-desde'), hastaEl = document.getElementById('asistencia-reporte-hasta');
+            const enRango = horarioEnRangoAsistencia(desdeEl?.value || '', hastaEl?.value || '');
+            const cursoPrev = selC.value, paraPrev = selP.value;
+            const ordenar = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true });
+            const llenar = (sel, valores, prev) => {
+                sel.textContent = '';
+                const t = document.createElement('option'); t.value = ''; t.textContent = 'Todos'; sel.appendChild(t);
+                valores.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+                sel.value = valores.includes(prev) ? prev : '';
+            };
+            llenar(selC, [...new Set(enRango.map(x => x.curso))].sort(ordenar), cursoPrev);
+            llenar(selP, [...new Set(enRango.filter(x => !selC.value || x.curso === selC.value).map(x => x.paralelo))].sort(ordenar), paraPrev);
+            const nota = document.getElementById('asistencia-reporte-nota');
+            if (nota) nota.textContent = !desdeEl?.value || !hastaEl?.value ? 'Elige las fechas: se listarán solo los cursos y paralelos con clase en ese rango según tu horario.' : (enRango.length ? '' : 'Tu horario no tiene clases en ese rango de fechas.');
+            if (!selC.dataset.enlazado) {
+                selC.dataset.enlazado = '1';
+                [selC, desdeEl, hastaEl].forEach(el => el && el.addEventListener('change', poblarFiltrosReporteAsistencia));
+            }
+        }
         async function generarReporteAsistencia() {
             if (!horarioDocente.length) return alert('Primero configura el horario en Configuración.');
             const desde = document.getElementById('asistencia-reporte-desde').value;
             const hasta = document.getElementById('asistencia-reporte-hasta').value;
             if (!desde || !hasta || desde > hasta) return alert('Selecciona un rango de fechas válido.');
+            const cursoSel = document.getElementById('asistencia-reporte-curso')?.value || '';
+            const paraleloSel = document.getElementById('asistencia-reporte-paralelo')?.value || '';
+            if (!horarioDocente.some(x => (!cursoSel || x.curso === cursoSel) && (!paraleloSel || x.paralelo === paraleloSel))) return alert('El horario no tiene clases para el curso y paralelo seleccionados.');
 
             const ventanaPrevia = window.open('', '_blank');
             if (ventanaPrevia && !ventanaPrevia.closed) {
@@ -14174,12 +14811,12 @@ video {
 
             const sesiones = [];
             fechas.forEach(fecha => {
-                horarioDocente.filter(x => normalizarDiaHorario(x.dia) === normalizarDiaHorario(asistenciaDia(fecha)))
+                horarioDocente.filter(x => normalizarDiaHorario(x.dia) === normalizarDiaHorario(asistenciaDia(fecha)) && (!cursoSel || x.curso === cursoSel) && (!paraleloSel || x.paralelo === paraleloSel))
                     .forEach(clase => sesiones.push({ fecha, clase, sid: asistenciaSesionId(clase), observacionCurso: '' }));
             });
             if (!sesiones.length) {
                 if (ventanaPrevia && !ventanaPrevia.closed) ventanaPrevia.close();
-                return alert('No hay clases configuradas en el horario dentro del rango seleccionado.');
+                return alert('No hay clases configuradas en el horario dentro del rango y el curso/paralelo seleccionados.');
             }
 
             const cacheObservacionesCurso = new Map();
@@ -14207,38 +14844,349 @@ video {
 
             const etiquetasEstado = { presente: 'Presente', ausente: 'Ausente', atraso: 'Atraso', justificado: 'Falta justificada' };
             const cabeceras = ['Estudiante','Presentes','Ausentes','Atrasos','Faltas justificadas','Sin registro','Detalle por clase','Novedades individuales'];
-            let bloquesReporte = '';
+            let bloquesReporte = '', totalConFaltas = 0, totalSoloJustificadas = 0;
             gruposAsistencia.forEach(grupo => {
                 const alumnosGrupo = estudiantes.filter(est => est.curso === grupo.curso && est.paralelo === grupo.paralelo);
                 if (!alumnosGrupo.length) return;
-                const observacionesCurso = [...new Set(grupo.sesiones.filter(s => s.observacionCurso).map(s => s.fecha + ': ' + s.observacionCurso))];
+                const hayObsCurso = grupo.sesiones.some(s => s.observacionCurso);
+                const filasClases = grupo.sesiones.map((sesion, idx) => {
+                    const tema = asistenciaTemas[sesion.fecha]?.[sesion.sid] || {};
+                    const temaTxt = [tema.unidad, tema.tema].filter(Boolean).join(' · ') || 'Sin tema registrado';
+                    return '<tr><td>' + (idx + 1) + '</td><td>' + escapeHtml(sesion.fecha + ' (' + asistenciaDia(sesion.fecha) + ')') + '</td><td>' + escapeHtml(sesion.clase.hora || '') + '</td><td>' + escapeHtml(temaTxt) + '</td>' + (hayObsCurso ? '<td>' + escapeHtml(sesion.observacionCurso || '') + '</td>' : '') + '</tr>';
+                }).join('');
+                const tablaClases = '<div class="resumen"><h3>Clases del período</h3><table class="asistencia-clases"><thead><tr><th>Clase</th><th>Fecha</th><th>Hora</th><th>Unidad / Tema</th>' + (hayObsCurso ? '<th>Observación del curso</th>' : '') + '</tr></thead><tbody>' + filasClases + '</tbody></table></div>';
                 const filasHtml = alumnosGrupo.map(est => {
                     const conteo = { presente: 0, ausente: 0, atraso: 0, justificado: 0, sinRegistro: 0 };
                     const detalle = [], novedades = [];
-                    grupo.sesiones.forEach(sesion => {
+                    grupo.sesiones.forEach((sesion, idx) => {
                         const reg = asistenciaRegistros[sesion.fecha]?.[sesion.sid]?.[est.cedula];
                         const estado = reg?.estado || '';
                         if (Object.prototype.hasOwnProperty.call(etiquetasEstado, estado)) conteo[estado]++;
                         else conteo.sinRegistro++;
-                        const tema = asistenciaTemas[sesion.fecha]?.[sesion.sid] || {};
-                        const temaTxt = [tema.unidad, tema.tema].filter(Boolean).join(' · ');
-                        detalle.push([sesion.fecha + ' (' + asistenciaDia(sesion.fecha) + ')', sesion.clase.hora || '', temaTxt ? 'Tema: ' + temaTxt : '', 'Estado: ' + (etiquetasEstado[estado] || 'Sin registrar'), reg?.observacion ? 'Novedad: ' + reg.observacion : ''].filter(Boolean).join(' · '));
+                        if (estado !== 'presente') detalle.push('Clase ' + (idx + 1) + ': ' + (etiquetasEstado[estado] || 'Sin registrar'));
                         if (reg?.observacion) novedades.push(sesion.fecha + ': ' + reg.observacion);
                     });
-                    const valores = [est.nombre, conteo.presente, conteo.ausente, conteo.atraso, conteo.justificado, conteo.sinRegistro, detalle.join('\n'), [...new Set(novedades)].join('\n')];
-                    return '<tr>' + valores.map(v => '<td>' + escapeHtml(v).replace(/\n/g, '<br>') + '</td>').join('') + '</tr>';
+                    const valores = [est.nombre, conteo.presente, conteo.ausente, conteo.atraso, conteo.justificado, conteo.sinRegistro, detalle.length ? detalle.join('\n') : 'Asistió a todas las clases', [...new Set(novedades)].join('\n')];
+                    if (conteo.ausente > 0) totalConFaltas++; else if (conteo.justificado > 0) totalSoloJustificadas++;
+                    const claseCelda = i => i === 0 ? (conteo.ausente > 0 ? ' class="est-falta"' : conteo.justificado > 0 ? ' class="est-justificada"' : '') : i === 6 ? ' class="col-detalle"' : i === 7 ? ' class="col-novedades"' : '';
+                    return '<tr>' + valores.map((v, i) => '<td' + claseCelda(i) + '>' + escapeHtml(v).replace(/\n/g, '<br>') + '</td>').join('') + '</tr>';
                 }).join('');
-                const contexto = '<div class="filtro"><strong>Clases programadas:</strong> ' + grupo.sesiones.length + ' · <strong>Estudiantes:</strong> ' + alumnosGrupo.length + (observacionesCurso.length ? '<br><strong>Observaciones del curso:</strong><br>' + observacionesCurso.map(escapeHtml).join('<br>') : '') + '</div>';
-                bloquesReporte += '<h2>' + escapeHtml(grupo.curso) + ' · Paralelo ' + escapeHtml(grupo.paralelo) + ' · ' + escapeHtml(grupo.asignatura || 'Materia no especificada') + '</h2>' + contexto + '<div class="asistencia-reporte-wrap"><table class="asistencia-reporte"><thead><tr>' + cabeceras.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>' + filasHtml + '</tbody></table></div>';
+                const contexto = '<div class="filtro"><strong>Clases programadas:</strong> ' + grupo.sesiones.length + ' · <strong>Estudiantes:</strong> ' + alumnosGrupo.length + '</div>' + tablaClases;
+                bloquesReporte += '<section class="asistencia-grupo"><h2>' + escapeHtml(grupo.curso) + ' · Paralelo ' + escapeHtml(grupo.paralelo) + ' · ' + escapeHtml(grupo.asignatura || 'Materia no especificada') + '</h2>' + contexto + '<div class="asistencia-reporte-wrap"><table class="asistencia-reporte"><thead><tr>' + cabeceras.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>' + filasHtml + '</tbody></table></div></section>';
             });
-            const tabla = '<div class="filtro"><strong>Período del reporte:</strong> ' + escapeHtml(desde) + ' al ' + escapeHtml(hasta) + '</div><style>.asistencia-reporte-wrap{overflow-x:auto}table.asistencia-reporte{table-layout:auto;font-size:10px}.asistencia-reporte th,.asistencia-reporte td{padding:6px 7px;vertical-align:top}.asistencia-reporte th{white-space:nowrap}.asistencia-reporte td{white-space:pre-line;min-width:72px}.asistencia-reporte td:nth-child(1){min-width:150px;font-weight:700}.asistencia-reporte td:nth-child(7){min-width:280px}.asistencia-reporte td:nth-child(8){min-width:180px}.asistencia-reporte thead{display:table-header-group}.asistencia-reporte tr{break-inside:avoid;page-break-inside:avoid}@media print{.asistencia-reporte-wrap{overflow:visible}table.asistencia-reporte{width:100%;font-size:8px;table-layout:fixed}.asistencia-reporte th,.asistencia-reporte td{padding:4px;overflow-wrap:anywhere}}</style>' + bloquesReporte;
+            const tabla = '<div class="filtro"><strong>Fechas del reporte:</strong> ' + escapeHtml(desde) + ' al ' + escapeHtml(hasta) + ' · <strong>Curso:</strong> ' + escapeHtml(cursoSel || 'Todos') + ' · <strong>Paralelo:</strong> ' + escapeHtml(paraleloSel || 'Todos') + '</div>' + (totalConFaltas + totalSoloJustificadas ? '<p class="meta">Nombres resaltados: <span class="est-falta">con faltas</span>' + (totalSoloJustificadas ? ' · <span class="est-justificada">solo con faltas justificadas</span>' : '') + '. Con faltas: ' + totalConFaltas + (totalSoloJustificadas ? ' · Solo justificadas: ' + totalSoloJustificadas : '') + '.</p>' : '') + '<style>.asistencia-reporte-wrap{overflow-x:auto}table.asistencia-reporte{font-size:10px}.asistencia-reporte td.col-detalle,.asistencia-reporte td.col-novedades{font-size:9px}.asistencia-reporte td:first-child{font-weight:700}.asistencia-reporte thead{display:table-header-group}.asistencia-reporte tr{break-inside:avoid;page-break-inside:avoid}.asistencia-grupo{break-after:page;page-break-after:always}.asistencia-grupo:last-of-type{break-after:auto;page-break-after:auto}@media print{.asistencia-reporte-wrap{overflow:visible}table.asistencia-reporte{font-size:8.5px}.asistencia-reporte td.col-detalle,.asistencia-reporte td.col-novedades{font-size:8px}}</style>' + bloquesReporte;
             abrirODescargarReporte('Reporte de Asistencia y Novedades', tabla,
                 'reporte_asistencia_novedades_' + desde + '_' + hasta + '.html', 'landscape', ventanaPrevia);
         }
         // ---- Período activo ----
+        // ==================== PERÍODOS ACADÉMICOS: catálogo, cierre con archivo y consulta ====================
+        // Catálogo:  configuracion/periodos/{clave} → { nombre, estado:'activo'|'cerrado', creadoEn, cerradoEn?, archivado? }
+        // Archivo:   periodosArchivados/{clave}     → copia verificada del período al cerrarlo (solo docente):
+        //            { meta, estudiantes, nptNotas, nptEvaluacionesIA, nptSolicitudesRecuperacion, nptConfig,
+        //              formulaPromedio, trimestres, horarioDocente }
+        // Al crear un período nuevo: (1) se copia y VERIFICA el archivo del período que termina, (2) se respaldan
+        // las entregas (PDF) en un archivo descargable, (3) en UNA sola operación atómica se reinician las notas,
+        // entregas y habilitaciones y se activa el período nuevo. La asistencia no se borra (está fechada).
+        // La consulta de períodos anteriores es de SOLO LECTURA: las lecturas de esos nodos se sirven desde el
+        // archivo y toda escritura queda bloqueada (exigirSesionFirebase) hasta volver al período activo.
+        // Autor del sistema: Mgt. César Godoy R.
+        const SGC_NODOS_REINICIO_PERIODO = [
+            'nptNotas', 'nptEvaluacionesIA', 'nptArchivos', 'nptArchivosMeta', 'nptSolicitudesRecuperacion',
+            'nptExamenBloqueos', 'nptObservacionesDevolucion', 'nptHabilitacionEstudiantes', 'nptExamenHabilitacionEstudiantes',
+            'nptExamenRecuperacionHabilitacionEstudiantes', 'nptInsumoHabilitacionEstudiantes',
+            'nptInsumoRecuperacionHabilitacionEstudiantes', 'nptSupletorioHabilitacionEstudiantes'
+        ];
+        // Nodos del período vivo que NO se muestran en consulta (no pertenecen al archivo).
+        const SGC_NODOS_OCULTOS_EN_CONSULTA = SGC_NODOS_REINICIO_PERIODO.filter(n => !['nptNotas', 'nptEvaluacionesIA', 'nptSolicitudesRecuperacion'].includes(n));
+        let cfgPeriodos = {};
+        const _periodosRegistrando = new Set();
+
+        function sgcPeriodoNombreValido(nombre) {
+            const m = /^(\d{4})-(\d{4})$/.exec(texto(nombre).trim());
+            if (!m) return 'Escribe el período con el formato AAAA-AAAA (por ejemplo, 2026-2027).';
+            if (Number(m[2]) !== Number(m[1]) + 1) return 'El segundo año debe ser el siguiente al primero (por ejemplo, 2026-2027).';
+            return '';
+        }
+        // Firma estable de un valor para comparar lo escrito con lo leído (ignora null, vacíos y diferencias array/objeto).
+        function sgcFirmaDatos(valor) {
+            const norm = x => {
+                if (x === null || x === undefined) return undefined;
+                if (Array.isArray(x)) { const o = {}; x.forEach((e, i) => { const n = norm(e); if (n !== undefined) o[i] = n; }); return Object.keys(o).length ? o : undefined; }
+                if (typeof x === 'object') { const o = {}; Object.keys(x).sort().forEach(k => { const n = norm(x[k]); if (n !== undefined) o[k] = n; }); return Object.keys(o).length ? o : undefined; }
+                return x;
+            };
+            return JSON.stringify(norm(valor) ?? null);
+        }
+        // En consulta: devuelve el dato archivado para los nodos del período; null para los que no pertenecen al archivo.
+        function sgcLecturaArchivada(ruta) {
+            if (!SGC_CONSULTA) return { hit: false };
+            const partes = String(ruta || '').split('?')[0].split('/').filter(Boolean);
+            const a = SGC_CONSULTA.datos || {};
+            const bajar = (obj, ps) => ps.reduce((o, k) => (o && typeof o === 'object') ? o[k] : undefined, obj);
+            const raiz = {
+                nptNotas: a.nptNotas, nptEvaluacionesIA: a.nptEvaluacionesIA, nptSolicitudesRecuperacion: a.nptSolicitudesRecuperacion,
+                nptConfig: a.nptConfig, estudiantes: a.estudiantes
+            };
+            if (Object.prototype.hasOwnProperty.call(raiz, partes[0])) {
+                // Archivos creados con materias activas guardan el árbol físico (con el nivel de materia): se rebana la materia vigente.
+                if (a.meta?.materias === true && Object.prototype.hasOwnProperty.call(SGC_MAT_RAICES, partes[0])) {
+                    const d = SGC_MAT_RAICES[partes[0]], mat = sgcMatId();
+                    const valor = partes.length >= d + 1
+                        ? bajar(raiz[partes[0]], partes.slice(1, d + 1).concat([mat], partes.slice(d + 1)))
+                        : sgcMatRebanar(bajar(raiz[partes[0]], partes.slice(1)), d + 2 - partes.length, mat);
+                    return { hit: true, valor: valor ?? null };
+                }
+                return { hit: true, valor: bajar(raiz[partes[0]], partes.slice(1)) ?? null };
+            }
+            if (partes[0] === 'configuracion') {
+                const cfg = {
+                    periodoActivo: { nombre: SGC_CONSULTA.nombre, activadoEn: a.meta?.creadoEn || a.meta?.cerradoEn || null },
+                    formulaPromedio: a.formulaPromedio ?? null,
+                    trimestresPorPeriodo: a.trimestres ? { [claveTrimestresPeriodo(SGC_CONSULTA.nombre)]: a.trimestres } : null,
+                    trimestres: null,
+                    horarioDocente: a.horarioDocente ?? null
+                };
+                if (Object.prototype.hasOwnProperty.call(cfg, partes[1])) return { hit: true, valor: bajar(cfg[partes[1]], partes.slice(2)) ?? null };
+                return { hit: false };
+            }
+            if (SGC_NODOS_OCULTOS_EN_CONSULTA.includes(partes[0]) || RUTAS_ESTUDIANTES.includes(partes[0])) return { hit: true, valor: null };
+            return { hit: false };
+        }
+        function sgcDescargarJSON(nombreArchivo, objeto) {
+            const blob = new Blob([JSON.stringify(objeto)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = nombreArchivo; document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+        // Vuelve a leer todo lo que usa el panel del docente (con SGC_CONSULTA activo lo sirve el archivo).
+        async function sgcRecargarDatosDocente() {
+            await cargarDatosFirebase();
+            await cargarConfigSistema();
+            await iniciarModuloNPT();
+            sgcRefrescarVistasDocente();
+        }
+        function sgcRefrescarVistasDocente() {
+            try { actualizarSelectores(); } catch (e) { console.warn('[PERIODO] selectores:', e?.message || e); }
+            try { actualizarPaneles(); } catch (e) { console.warn('[PERIODO] paneles:', e?.message || e); }
+            try { actualizarSelectoresTrimestre(); renderControlTrimestres(); renderTrimestresEstudiante(); } catch (e) { console.warn('[PERIODO] trimestres:', e?.message || e); }
+            try { renderCuadroGeneral(); } catch (e) { console.warn('[PERIODO] cuadro:', e?.message || e); }
+            try { actualizarBadgePeriodo(); } catch (_) {}
+            if (!document.getElementById('tab-configuracion')?.classList.contains('hidden')) { try { renderTabConfiguracion(); } catch (_) {} }
+        }
+
+        // ---- Catálogo en pantalla ----
+        async function asegurarPeriodoActivoEnCatalogo() {
+            const nombre = texto(cfgPeriodoActivo?.nombre).trim();
+            if (SGC_CONSULTA || !nombre || !esSesionDocenteFirebase()) return;
+            const clave = sanitizarClave(nombre);
+            if (cfgPeriodos[clave] || _periodosRegistrando.has(clave)) return;
+            _periodosRegistrando.add(clave);
+            try {
+                const registro = { nombre, estado: 'activo', creadoEn: texto(cfgPeriodoActivo.activadoEn) || new Date().toISOString() };
+                await guardarValorFirebase(`configuracion/periodos/${clave}`, registro);
+                cfgPeriodos[clave] = registro;
+                renderPeriodosAcademicos();
+            } catch (e) { console.warn('[PERIODO] No se pudo registrar el período activo en el catálogo:', e?.message || e); }
+            finally { _periodosRegistrando.delete(clave); }
+        }
+        function renderPeriodosAcademicos() {
+            const cont = document.getElementById('cfg-periodos-lista');
+            if (!cont || SGC_CONSULTA) return;
+            const activo = texto(cfgPeriodoActivo?.nombre).trim();
+            const claveActivo = activo ? sanitizarClave(activo) : '';
+            const mapa = { ...cfgPeriodos };
+            if (claveActivo && !mapa[claveActivo]) mapa[claveActivo] = { nombre: activo, estado: 'activo', creadoEn: texto(cfgPeriodoActivo?.activadoEn) };
+            const filas = Object.entries(mapa).map(([clave, p]) => ({ clave, ...p, activo: clave === claveActivo }))
+                .sort((a, b) => (b.activo - a.activo) || String(b.nombre).localeCompare(String(a.nombre), 'es', { numeric: true }));
+            cont.textContent = '';
+            if (!filas.length) { const v = document.createElement('p'); v.className = 'text-[11px] text-slate-400'; v.textContent = 'Todavía no hay períodos registrados.'; cont.appendChild(v); return; }
+            filas.forEach(f => {
+                const fila = document.createElement('div'); fila.className = 'flex items-center justify-between gap-2 bg-white border rounded-lg px-3 py-2 text-xs';
+                fila.dataset.clave = f.clave;
+                const izq = document.createElement('div');
+                const n = document.createElement('span'); n.className = 'font-bold text-slate-800'; n.textContent = f.nombre || f.clave;
+                const b = document.createElement('span');
+                b.className = 'ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold ' + (f.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600');
+                b.textContent = f.activo ? '🟢 Activo' : (f.archivado ? '🔒 Cerrado y archivado' : 'Cerrado');
+                const fecha = document.createElement('span'); fecha.className = 'ml-2 text-[10px] text-slate-400';
+                const fc = f.activo ? f.creadoEn : f.cerradoEn; fecha.textContent = fc ? (f.activo ? 'desde ' : 'cerrado ') + nptFormatoFechaHora(fc) : '';
+                izq.append(n, b, fecha); fila.appendChild(izq);
+                if (!f.activo && f.archivado) {
+                    const btn = document.createElement('button'); btn.type = 'button'; btn.dataset.accion = 'consultar'; btn.dataset.clave = f.clave;
+                    btn.className = 'bg-indigo-600 text-white px-3 py-1 rounded-lg text-[11px] font-bold hover:bg-indigo-700'; btn.textContent = '👁️ Consultar (solo lectura)';
+                    fila.appendChild(btn);
+                }
+                cont.appendChild(fila);
+            });
+            if (!cont.dataset.enlazado) {
+                cont.dataset.enlazado = '1';
+                cont.addEventListener('click', ev => { const b = ev.target.closest('button[data-accion="consultar"]'); if (b) consultarPeriodoAnterior(b.dataset.clave); });
+            }
+            asegurarPeriodoActivoEnCatalogo();
+        }
+
+        // ---- Consulta de un período anterior (solo lectura) ----
+        function sgcMostrarBannerConsulta() {
+            document.getElementById('sgc-banner-consulta')?.remove();
+            if (!SGC_CONSULTA) { document.body.style.paddingTop = ''; return; }
+            const barra = document.createElement('div'); barra.id = 'sgc-banner-consulta'; barra.setAttribute('role', 'status');
+            barra.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99990;background:#4338ca;color:#fff;padding:8px 14px;font:600 13px system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+            const t = document.createElement('span'); t.textContent = `👁️ Consultando el período ${SGC_CONSULTA.nombre} (solo lectura). No se puede modificar nada.`;
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = '↩ Volver al período activo';
+            b.style.cssText = 'background:#fff;color:#4338ca;border:0;border-radius:8px;padding:5px 12px;font:700 12px system-ui,sans-serif;cursor:pointer';
+            b.addEventListener('click', salirConsultaPeriodo);
+            barra.append(t, b); document.body.appendChild(barra); document.body.style.paddingTop = '46px';
+        }
+        async function consultarPeriodoAnterior(clave) {
+            if (!esSesionDocenteFirebase()) return;
+            if (SGC_CONSULTA) { alert('Ya estás consultando un período. Vuelve primero al período activo.'); return; }
+            let datos;
+            try { datos = await leerValorRutaFirebase(`periodosArchivados/${clave}`); }
+            catch (e) { alert('No se pudo leer el archivo del período: ' + (e?.message || e)); return; }
+            if (!datos || !datos.meta?.nombre || datos.meta.verificado !== true) { alert('El archivo de ese período no existe o está incompleto, por lo que no se puede consultar.'); return; }
+            SGC_CONSULTA = { clave, nombre: String(datos.meta.nombre), datos };
+            try {
+                sgcMostrarBannerConsulta();
+                await sgcRecargarDatosDocente();
+                switchTab('cuadro');
+            } catch (e) {
+                console.error('[PERIODO] Error al abrir la consulta:', e);
+                SGC_CONSULTA = null; sgcMostrarBannerConsulta();
+                try { await sgcRecargarDatosDocente(); } catch (_) {}
+                alert('No se pudo abrir la consulta del período: ' + (e?.message || e));
+            }
+        }
+        async function salirConsultaPeriodo() {
+            if (!SGC_CONSULTA) return;
+            SGC_CONSULTA = null; sgcMostrarBannerConsulta();
+            try { await sgcRecargarDatosDocente(); } catch (e) { console.warn('[PERIODO] Recarga al salir de la consulta:', e?.message || e); alert('Se salió de la consulta, pero no se pudieron recargar todos los datos. Recarga la página si algo no se ve actualizado.'); }
+            switchTab('configuracion');
+        }
+
+        // ---- Cierre del período actual y creación del nuevo ----
+        async function sgcRespaldarEntregasAntesDeReiniciar(periodo) {
+            const [archivos, meta] = await Promise.all([leerValorRutaFirebase('nptArchivos', { fisico: true }), leerValorRutaFirebase('nptArchivosMeta', { fisico: true })]);
+            const hay = (archivos && Object.keys(archivos).length) || (meta && Object.keys(meta).length);
+            if (!hay) return 'sin entregas';
+            sgcDescargarJSON(`respaldo_entregas_${sanitizarClave(periodo)}_${new Date().toISOString().slice(0, 10)}.json`, { periodo, generado: new Date().toISOString(), nptArchivos: archivos || null, nptArchivosMeta: meta || null });
+            if (!confirm('Se descargó el respaldo de las entregas (PDF) del período ' + periodo + '.\n\nComprueba que el archivo se guardó en tu equipo. Las entregas se eliminarán de la base al crear el período nuevo.\n\n¿El archivo se descargó correctamente y deseas continuar?')) throw new Error('Operación cancelada: no se confirmó el respaldo de entregas. No se modificó nada del período actual.');
+            return 'respaldado';
+        }
+        async function sgcEjecutarNuevoPeriodo({ nombreNuevo, pasarNomina = true, informar = () => {} }) {
+            if (SGC_CONSULTA) throw new Error('Vuelve primero al período activo.');
+            if (!esSesionDocenteFirebase() || !(await ensureAuth())) throw new Error('Inicia sesión como docente para crear un período.');
+            nombreNuevo = texto(nombreNuevo).trim();
+            const errNombre = sgcPeriodoNombreValido(nombreNuevo); if (errNombre) throw new Error(errNombre);
+            const claveNueva = sanitizarClave(nombreNuevo);
+            const actual = texto(cfgPeriodoActivo?.nombre).trim();
+            const claveActual = actual ? sanitizarClave(actual) : '';
+            if (claveNueva === claveActual || cfgPeriodos[claveNueva]) throw new Error('Ya existe un período con ese nombre.');
+            const catalogoVivo = await leerValorRutaFirebase('configuracion/periodos');
+            if (catalogoVivo && catalogoVivo[claveNueva]) throw new Error('Ya existe un período con ese nombre.');
+            const ahora = new Date().toISOString();
+            const alumnos = actual ? estudiantes.filter(e => !e.periodoId || e.periodoId === actual) : [];
+            const cambios = {};
+            if (actual) {
+                informar(`1/5 Leyendo los datos del período ${actual}…`);
+                const [notas, evals, solic, config, formula, horario] = await Promise.all([
+                    leerValorRutaFirebase('nptNotas', { fisico: true }), leerValorRutaFirebase('nptEvaluacionesIA', { fisico: true }), leerValorRutaFirebase('nptSolicitudesRecuperacion', { fisico: true }),
+                    leerValorRutaFirebase('nptConfig', { fisico: true }), leerValorRutaFirebase('configuracion/formulaPromedio'), leerValorRutaFirebase('configuracion/horarioDocente')
+                ]);
+                const mapaEst = {}; alumnos.forEach(e => { mapaEst[e.cedula] = { ...e, periodoId: actual }; });
+                const archivo = JSON.parse(JSON.stringify({
+                    meta: { nombre: actual, clave: claveActual, cerradoEn: ahora, creadoEn: texto(cfgPeriodoActivo?.activadoEn) || null, version: 1, estudiantes: alumnos.length, ...(SGC_MAT_ESTADO?.activo ? { materias: true } : {}) },
+                    estudiantes: mapaEst, nptNotas: notas ?? null, nptEvaluacionesIA: evals ?? null, nptSolicitudesRecuperacion: solic ?? null,
+                    nptConfig: config ?? null, formulaPromedio: formula ?? null, trimestres: cfgTrimestres ?? null, horarioDocente: horario ?? null
+                }));
+                informar('2/5 Guardando el archivo del período…');
+                await guardarValorFirebase(`periodosArchivados/${claveActual}`, archivo);
+                informar('3/5 Verificando que el archivo quedó completo…');
+                const leido = await leerValorRutaFirebase(`periodosArchivados/${claveActual}`);
+                if (sgcFirmaDatos(leido) !== sgcFirmaDatos(archivo)) throw new Error('La verificación del archivo falló. No se modificó nada del período actual.');
+                await guardarValorFirebase(`periodosArchivados/${claveActual}/meta/verificado`, true);
+                informar('4/5 Respaldando las entregas…');
+                await sgcRespaldarEntregasAntesDeReiniciar(actual);
+                cambios[`configuracion/periodos/${claveActual}`] = { nombre: actual, estado: 'cerrado', creadoEn: texto(cfgPeriodos[claveActual]?.creadoEn || cfgPeriodoActivo?.activadoEn) || ahora, cerradoEn: ahora, archivado: true };
+                SGC_NODOS_REINICIO_PERIODO.forEach(n => { cambios[n] = null; });
+                if (pasarNomina) alumnos.forEach(e => { cambios[`${rutaEstudiantes}/${e.cedula}/periodoId`] = nombreNuevo; });
+            }
+            informar(actual ? '5/5 Activando el período nuevo y reiniciando notas…' : 'Activando el período…');
+            cambios[`configuracion/periodos/${claveNueva}`] = { nombre: nombreNuevo, estado: 'activo', creadoEn: ahora };
+            cambios['configuracion/periodoActivo'] = { nombre: nombreNuevo, activadoEn: ahora };
+            await guardarActualizacionMultipleFirebase(cambios);
+            cfgPeriodos = { ...cfgPeriodos, ...Object.fromEntries(Object.entries(cambios).filter(([k]) => k.startsWith('configuracion/periodos/')).map(([k, v]) => [k.split('/')[2], v])) };
+            cfgPeriodoActivo = cambios['configuracion/periodoActivo'];
+            try { await registrarAuditoria('periodo_nuevo', actual ? `Período ${actual} cerrado y archivado; período activo: ${nombreNuevo}` : `Período activo: ${nombreNuevo}`); } catch (_) {}
+            informar('Actualizando la pantalla…');
+            await sgcRecargarDatosDocente();
+            return { actual, nuevo: nombreNuevo, estudiantesArchivados: alumnos.length };
+        }
+        function abrirAsistentePeriodoNuevo() {
+            if (SGC_CONSULTA) { alert('Vuelve primero al período activo.'); return; }
+            if (!esSesionDocenteFirebase()) return;
+            document.getElementById('sgc-asistente-periodo')?.remove();
+            const actual = texto(cfgPeriodoActivo?.nombre).trim();
+            const capa = document.createElement('div'); capa.id = 'sgc-asistente-periodo'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Nuevo período académico');
+            capa.style.cssText = 'position:fixed;inset:0;z-index:100002;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif';
+            const caja = document.createElement('div'); caja.style.cssText = 'background:#fff;color:#0f172a;border-radius:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)';
+            const h = document.createElement('h2'); h.textContent = '➕ Nuevo período académico'; h.style.cssText = 'font-size:18px;font-weight:700;margin:0 0 8px';
+            caja.appendChild(h);
+            const p = document.createElement('p'); p.style.cssText = 'font-size:13px;color:#334155;margin:0 0 10px;line-height:1.45';
+            p.textContent = actual
+                ? `Se cerrará el período ${actual}: primero se guarda una copia verificada (nómina, notas, evaluaciones, solicitudes, configuración de insumos, fórmula, trimestres y horario) que podrás consultar en solo lectura. Después se reinician las notas, entregas y habilitaciones y se activa el período nuevo. La asistencia no se borra.`
+                : 'Se registrará y activará el primer período académico.';
+            caja.appendChild(p);
+            const lab = document.createElement('label'); lab.textContent = 'Nombre del nuevo período (AAAA-AAAA)'; lab.style.cssText = 'display:block;font-size:12px;font-weight:700;color:#475569;margin:6px 0 4px'; lab.htmlFor = 'sgc-periodo-nuevo-nombre';
+            const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'sgc-periodo-nuevo-nombre'; inp.placeholder = 'Ej. 2027-2028'; inp.maxLength = 9; inp.autocomplete = 'off';
+            inp.style.cssText = 'width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;box-sizing:border-box';
+            caja.append(lab, inp);
+            let chkNomina = null;
+            if (actual) {
+                const l2 = document.createElement('label'); l2.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:13px';
+                chkNomina = document.createElement('input'); chkNomina.type = 'checkbox'; chkNomina.checked = true; chkNomina.id = 'sgc-periodo-pasar-nomina';
+                const s2 = document.createElement('span'); s2.textContent = 'Pasar la nómina actual al período nuevo (los estudiantes no se borran; si lo desmarcas quedan solo en el período anterior).';
+                l2.append(chkNomina, s2); caja.appendChild(l2);
+            }
+            let chkConfirmo = null;
+            if (actual) {
+                const l3 = document.createElement('label'); l3.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:13px;color:#7f1d1d';
+                chkConfirmo = document.createElement('input'); chkConfirmo.type = 'checkbox'; chkConfirmo.id = 'sgc-periodo-confirmo';
+                const s3 = document.createElement('span'); s3.textContent = 'Entiendo que se reiniciarán las notas, entregas y habilitaciones del período actual (quedan en el archivo y el respaldo de entregas).';
+                l3.append(chkConfirmo, s3); caja.appendChild(l3);
+            }
+            const progreso = document.createElement('p'); progreso.setAttribute('role', 'status'); progreso.id = 'sgc-periodo-progreso'; progreso.style.cssText = 'font-size:12px;color:#334155;margin:12px 0 0;min-height:16px;white-space:pre-line';
+            const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.id = 'sgc-periodo-error'; error.style.cssText = 'font-size:12px;color:#b91c1c;margin:6px 0 0;min-height:16px';
+            const fila = document.createElement('div'); fila.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:14px';
+            const bCancelar = document.createElement('button'); bCancelar.type = 'button'; bCancelar.textContent = 'Cancelar'; bCancelar.style.cssText = 'padding:8px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#334155;font:600 13px system-ui,sans-serif;cursor:pointer';
+            const bCrear = document.createElement('button'); bCrear.type = 'button'; bCrear.id = 'sgc-periodo-crear'; bCrear.textContent = actual ? 'Cerrar período y crear el nuevo' : 'Crear período'; bCrear.style.cssText = 'padding:8px 16px;border:0;border-radius:10px;background:#0369a1;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer';
+            bCancelar.addEventListener('click', () => capa.remove());
+            bCrear.addEventListener('click', async () => {
+                error.textContent = '';
+                const nombre = inp.value.trim();
+                const err = sgcPeriodoNombreValido(nombre); if (err) { error.textContent = err; return; }
+                if (actual && !chkConfirmo.checked) { error.textContent = 'Marca la casilla de confirmación para continuar.'; return; }
+                bCrear.disabled = true; bCancelar.disabled = true; inp.disabled = true;
+                try {
+                    const r = await sgcEjecutarNuevoPeriodo({ nombreNuevo: nombre, pasarNomina: chkNomina ? chkNomina.checked : true, informar: m => { progreso.textContent = m; } });
+                    capa.remove();
+                    alert(`✅ Período ${r.nuevo} activo.` + (r.actual ? `\n\nEl período ${r.actual} quedó archivado (${r.estudiantesArchivados} estudiante(s)) y se puede consultar en solo lectura.` : '') + '\n\nPendiente: configura las fechas de los trimestres y el máximo de solicitudes de recuperación del período nuevo.');
+                } catch (e) {
+                    console.error('[PERIODO]', e);
+                    error.textContent = String(e?.message || e);
+                    progreso.textContent = '';
+                    bCrear.disabled = false; bCancelar.disabled = false; inp.disabled = false;
+                }
+            });
+            fila.append(bCancelar, bCrear); caja.append(progreso, error, fila); capa.appendChild(caja); document.body.appendChild(capa);
+            inp.focus();
+        }
+
         async function guardarPeriodoActivo() {
+            if (SGC_CONSULTA) { alert('Vuelve primero al período activo.'); return; }
             const nombre = document.getElementById('cfg-periodo-nombre').value.trim();
             if (!nombre) { alert('Escribe el nombre del período (ej. 2025-2026).'); return; }
+            const periodoPrevio = texto(cfgPeriodoActivo?.nombre).trim();
+            if (periodoPrevio && periodoPrevio !== nombre && !confirm(`Esto SOLO cambia el nombre del período activo ("${periodoPrevio}" → "${nombre}"): no archiva ni reinicia notas, y los estudiantes asignados a "${periodoPrevio}" dejarán de verse.\n\nPara iniciar un nuevo año lectivo usa «➕ Nuevo período», que conserva el archivo del anterior.\n\n¿Continuar solo con el cambio de nombre?`)) return;
             const maximoDelMismoPeriodo = cfgPeriodoActivo?.nombre === nombre
                 ? nptNormalizarMaximoSolicitudesRecuperacion(cfgPeriodoActivo.maxSolicitudesRecuperacionAnuales)
                 : null;
@@ -14251,7 +15199,13 @@ video {
             resolverTrimestresDelPeriodo(); // los trimestres dependen del período: se recalculan al cambiarlo
             const authOk = await ensureAuth();
             if (authOk) {
-                try { await guardarValorFirebase('configuracion/periodoActivo', registro); await registrarAuditoria('periodo_activo', `Período activo: ${nombre}`); }
+                try {
+                    await guardarValorFirebase('configuracion/periodoActivo', registro); await registrarAuditoria('periodo_activo', `Período activo: ${nombre}`);
+                    const actualizacion = { [`configuracion/periodos/${sanitizarClave(nombre)}`]: { nombre, estado: 'activo', creadoEn: registro.activadoEn } };
+                    if (periodoPrevio && sanitizarClave(periodoPrevio) !== sanitizarClave(nombre) && cfgPeriodos[sanitizarClave(periodoPrevio)] && !cfgPeriodos[sanitizarClave(periodoPrevio)].archivado) actualizacion[`configuracion/periodos/${sanitizarClave(periodoPrevio)}`] = null;
+                    try { await guardarActualizacionMultipleFirebase(actualizacion); cfgPeriodos = { ...cfgPeriodos }; Object.entries(actualizacion).forEach(([k, v]) => { const c = k.split('/')[2]; if (v === null) delete cfgPeriodos[c]; else cfgPeriodos[c] = v; }); }
+                    catch (eCat) { console.warn('[PERIODO] No se pudo actualizar el catálogo:', eCat?.message || eCat); }
+                }
                 catch(e) { console.error(e); alert('Error al guardar el período.'); return; }
             }
             await cargarMaxSolicitudesRecuperacionPeriodoActivo();
@@ -14364,7 +15318,7 @@ video {
                     <input type="number" min="0" max="100" step="0.1" id="cfg-formula-examen" value="${pesoExamen}" class="w-20 px-2 py-1 border rounded text-xs" onchange="actualizarSumaFormula()">
                     <span class="text-xs text-slate-500">%</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Los 4 insumos (Cuaderno, Libro, Talleres, Tarea) valen en conjunto <strong id="cfg-formula-insumos-pct">${(100 - pesoExamen).toFixed(1)}</strong>% — siempre repartido a partes iguales entre ellos.</p>`;
+                <p class="text-[11px] text-slate-500">Los insumos activos (de 4 a 8, según lo que actives en cada curso, paralelo y trimestre) valen en conjunto <strong id="cfg-formula-insumos-pct">${(100 - pesoExamen).toFixed(1)}</strong>%, repartido en partes iguales entre ellos. Ejemplo con 5 insumos: (n1 + n2 + n3 + n4 + n5) ÷ 5 × <span id="cfg-formula-ej-ins">${(100 - pesoExamen).toFixed(1)}</span>% + Examen × <span id="cfg-formula-ej-exa">${pesoExamen.toFixed(1)}</span>%.</p>`;
             actualizarSumaFormula();
         }
         function actualizarSumaFormula() {
@@ -14373,6 +15327,9 @@ video {
             const pesoExamen = isNaN(v) ? 0 : Math.max(0, Math.min(100, v));
             const insumosEl = document.getElementById('cfg-formula-insumos-pct');
             if (insumosEl) insumosEl.textContent = (100 - pesoExamen).toFixed(1);
+            const ejIns = document.getElementById('cfg-formula-ej-ins'), ejExa = document.getElementById('cfg-formula-ej-exa');
+            if (ejIns) ejIns.textContent = (100 - pesoExamen).toFixed(1);
+            if (ejExa) ejExa.textContent = pesoExamen.toFixed(1);
         }
         async function guardarFormulaPromedio() {
             const input = document.getElementById('cfg-formula-examen');
@@ -14388,18 +15345,18 @@ video {
                 try { await guardarValorFirebase('configuracion/formulaPromedio', formula); await registrarAuditoria('formula_promedio', `Fórmula guardada: Examen ${pesoExamen}% + Insumos ${(100-pesoExamen).toFixed(1)}%`); }
                 catch(e) { console.error(e); alert('Error al guardar la fórmula.'); return; }
             }
-            alert(`✅ Fórmula guardada: Examen ${pesoExamen}% + Promedio de Insumos ${(100-pesoExamen).toFixed(1)}%.`);
+            alert(`✅ Fórmula guardada: Examen ${pesoExamen}% + Promedio de insumos ${(100-pesoExamen).toFixed(1)}%.`);
             renderCuadroGeneral();
         }
         function restablecerFormulaPromedio() {
-            if (!confirm('¿Restablecer a la fórmula por defecto (Examen 30% + Insumos 70% equitativo)?')) return;
+            if (!confirm('¿Restablecer a la fórmula por defecto (Examen 30 % + Insumos 70 %, repartido en partes iguales entre los insumos activos)?')) return;
             cfgFormulaPromedio = { ...FORMULA_DEFECTO };
             (async () => {
                 const authOk = await ensureAuth();
                 if (authOk) { try { await guardarValorFirebase('configuracion/formulaPromedio', FORMULA_DEFECTO); await registrarAuditoria('formula_promedio', 'Restablecida a fórmula por defecto (30/70)'); } catch(e) {} }
                 renderTabConfiguracion();
                 renderCuadroGeneral();
-                alert('Fórmula restablecida a: Examen 30% + Insumos 70% equitativo.');
+                alert('Fórmula restablecida a: Examen 30 % + Insumos 70 %, repartido en partes iguales entre los insumos activos.');
             })();
         }
 
@@ -14645,11 +15602,11 @@ video {
             const authOk = await ensureAuth();
             if (!authOk) return;
             for (const ced of cedulas) {
-                try { await borrarValorFirebase(`nptArchivos/${ced}`); } catch(_) {}
-                try { await borrarValorFirebase(`nptArchivosMeta/${ced}`); } catch(_) {}
-                try { await borrarValorFirebase(`nptNotas/${ced}`); } catch(_) {}
-                try { await borrarValorFirebase(`nptEvaluacionesIA/${ced}`); } catch(_) {}
-                try { await borrarValorFirebase(`nptObservacionesDevolucion/${ced}`); } catch(_) {}
+                try { await borrarValorFirebase(`nptArchivos/${ced}`, { fisico: true }); } catch(_) {}
+                try { await borrarValorFirebase(`nptArchivosMeta/${ced}`, { fisico: true }); } catch(_) {}
+                try { await borrarValorFirebase(`nptNotas/${ced}`, { fisico: true }); } catch(_) {}
+                try { await borrarValorFirebase(`nptEvaluacionesIA/${ced}`, { fisico: true }); } catch(_) {}
+                try { await borrarValorFirebase(`nptObservacionesDevolucion/${ced}`, { fisico: true }); } catch(_) {}
             }
             cedulas.forEach(ced => {
                 delete nptArchivos[ced];
@@ -14754,7 +15711,7 @@ video {
             'nptConfig', 'nptHabilitacionEstudiantes', 'nptExamenHabilitacionEstudiantes',
             'nptExamenRecuperacionHabilitacionEstudiantes', 'nptInsumoRecuperacionHabilitacionEstudiantes',
             'nptExamenes', 'nptInsumoPreguntas', 'nptRubricas', 'nptNotas', 'nptArchivosMeta',
-            'nptEvaluacionesIA', 'nptObservacionesDevolucion', 'auditoria',
+            'nptEvaluacionesIA', 'nptObservacionesDevolucion', 'sgcMaterias', 'auditoria',
             'contadoresEstudiantesIndividuales'
         ];
         async function generarBackupJSON() {
@@ -14772,7 +15729,7 @@ video {
             const errores = [];
             for (const nodo of NODOS_BACKUP) {
                 try {
-                    backup[nodo] = await leerValorRutaFirebase(nodo);
+                    backup[nodo] = await leerValorRutaFirebase(nodo, { fisico: true });   // árbol completo: todas las materias
                 } catch(e) {
                     backup[nodo] = null;
                     errores.push(nodo);
@@ -14808,12 +15765,20 @@ video {
                     return;
                 }
                 const authOk = await ensureAuth();
+                await sgcMatCargarEstado(true).catch(() => {});
+                if (!!backup.sgcMaterias?.activo !== !!SGC_MAT_ESTADO?.activo) {
+                    // Un respaldo con otra estructura (con o sin materias) dejaría los datos ilegibles.
+                    const msg = backup.sgcMaterias?.activo ? 'Este respaldo es de un sistema con varias materias y el actual aún no las tiene activadas.' : 'Este respaldo es anterior a las materias (una sola materia) y el sistema actual ya las tiene activadas.';
+                    if (resultado) { resultado.className = 'mt-3 text-xs p-2 rounded-lg bg-rose-50 text-rose-700'; resultado.textContent = '❌ No se restauró nada: ' + msg; }
+                    event.target.value = '';
+                    return;
+                }
                 let ok = 0, fallidos = 0;
                 const nodos = backup._meta?.nodos || NODOS_BACKUP;
                 for (const nodo of nodos) {
                     if (!(nodo in backup)) continue;
                     try {
-                        if (authOk) await guardarValorFirebase(nodo, backup[nodo] !== undefined ? backup[nodo] : null);
+                        if (authOk) await guardarValorFirebase(nodo, backup[nodo] !== undefined ? backup[nodo] : null, { fisico: true });
                         ok++;
                     } catch(e) { fallidos++; console.error('Error restaurando', nodo, e); }
                 }
@@ -15032,7 +15997,7 @@ video {
                     <tr><th>Curso / Paralelo</th><td>${escapeHtml(estudianteActual.curso)} "${escapeHtml(estudianteActual.paralelo)}"</td></tr>
                     <tr><th>Período</th><td>${t?.label || ''}</td></tr>
                     <tr><th>Tipo de entrega</th><td>${escapeHtml(etiquetaTp)}</td></tr>
-                    <tr><th>Nota</th><td>${formatearNota(numero(nota.nota))} / 10</td></tr>
+                    <tr><th>Nota</th><td${sgcNotaEsBaja(numero(nota.nota)) ? ' style="color:#b91c1c;font-weight:700;background:#fef2f2;-webkit-print-color-adjust:exact;print-color-adjust:exact"' : ''}>${formatearNota(numero(nota.nota))} / 10</td></tr>
                     <tr><th>Observación del docente</th><td>${escapeHtml(nota.observacion||'-')}</td></tr>
                     <tr><th>Verificado por</th><td>${escapeHtml(nota.docente||'-')} — ${escapeHtml(nptFormatoFechaHora(nota.fechaVerificacion))}</td></tr>
                     ${esRec ? `<tr><th>Nota original</th><td>${notaOriginalRef !== null ? formatearNota(notaOriginalRef) + ' / 10' : 'No registrada'}</td></tr>
