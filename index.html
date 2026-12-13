@@ -5969,7 +5969,8 @@ video {
         // (Autor del sistema: Mgt. César Godoy R.)
         const SGC_CLS_ALCANCES = 'https://www.googleapis.com/auth/classroom.announcements https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.rosters.readonly https://www.googleapis.com/auth/classroom.profile.emails';
         const SGC_CLS_API = 'https://classroom.googleapis.com/v1/';
-        let SGC_CLS_TOKEN = null, SGC_CLS_CONFIG = null, SGC_CLS_GIS = null;
+        let SGC_CLS_TOKEN = null, SGC_CLS_CONFIG = null, SGC_CLS_GIS = null, SGC_CLS_PROMPT = '';
+        const SGC_CLS_NOMBRES_ALCANCE = { 'classroom.announcements': 'publicar anuncios', 'classroom.courses.readonly': 'ver sus cursos', 'classroom.rosters.readonly': 'ver la lista de estudiantes', 'classroom.profile.emails': 'ver los correos de los estudiantes' };
         function sgcClsClientIdValido(s) { return /^[0-9]{6,}-[a-z0-9]{6,}\.apps\.googleusercontent\.com$/i.test(String(s || '').trim()); }
         function sgcClsClaveCurso() {
             return `${cursoActual || 'todos'}__${paraleloActual || 'todos'}__${sgcMatNombreVigente()}`.replace(/[.$#\[\]\/]/g, '_').slice(0, 120);
@@ -5999,13 +6000,21 @@ video {
                         client_id: clientId, scope: SGC_CLS_ALCANCES,
                         callback: r => {
                             if (r.error) { no(new Error(r.error_description || r.error)); return; }
-                            if (!String(r.scope || '').includes('classroom.announcements')) { no(new Error('Falta el permiso para publicar anuncios. Vuelve a conectar y acepta todos los permisos.')); return; }
+                            // Google permite desmarcar permisos al autorizar: se exigen TODOS.
+                            const dados = String(r.scope || '').split(/\s+/);
+                            const faltan = SGC_CLS_ALCANCES.split(' ').filter(a => !dados.includes(a));
+                            if (faltan.length) {
+                                SGC_CLS_PROMPT = 'consent';
+                                no(new Error('Faltan permisos: ' + faltan.map(a => SGC_CLS_NOMBRES_ALCANCE[a.split('/').pop()] || a).join(', ') + '. Vuelva a conectar y deje marcadas TODAS las casillas de permisos. Si no aparecen, el administrador debe agregar esos permisos en la pantalla de consentimiento de Google Cloud.'));
+                                return;
+                            }
+                            SGC_CLS_PROMPT = '';
                             SGC_CLS_TOKEN = { token: r.access_token, vence: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
                             ok(SGC_CLS_TOKEN);
                         },
                         error_callback: e => no(new Error(e?.type === 'popup_closed' ? 'Se cerró la ventana de Google antes de autorizar.' : (e?.message || 'No se pudo abrir la ventana de Google (¿bloqueó las ventanas emergentes?).')))
                     });
-                    cli.requestAccessToken({ prompt: '' });
+                    cli.requestAccessToken({ prompt: SGC_CLS_PROMPT });
                 }, no);
             });
         }
@@ -6018,7 +6027,14 @@ video {
                 if ((r.status === 429 || r.status >= 500) && intento < 2) { await new Promise(ok => setTimeout(ok, 700 * (intento + 1))); continue; }
                 if (r.status === 401) { SGC_CLS_TOKEN = null; throw caducada(); }
                 const j = await r.json().catch(() => ({}));
-                if (!r.ok) throw new Error(j?.error?.message || `Classroom respondió ${r.status}.`);
+                if (!r.ok) {
+                    const msg = j?.error?.message || `Classroom respondió ${r.status}.`;
+                    if (r.status === 403 && /insufficient authentication scopes|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(JSON.stringify(j?.error || msg))) {
+                        SGC_CLS_TOKEN = null; SGC_CLS_PROMPT = 'consent';
+                        throw Object.assign(new Error('Google no concedió todos los permisos necesarios. Vuelva a conectar y deje marcadas TODAS las casillas de permisos.'), { codigo: 'TOKEN' });
+                    }
+                    throw new Error(msg);
+                }
                 return j;
             }
         }
