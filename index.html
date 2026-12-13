@@ -10697,7 +10697,8 @@ video {
                 aprueba:    { clase: 'bg-emerald-100 text-emerald-700', texto: '✅ Aprueba' },
                 pierde:     { clase: 'bg-rose-100 text-rose-700', texto: '⛔ Pierde' },
                 supletorio: { clase: 'bg-amber-100 text-amber-700', texto: '📘 Supletorio' },
-                pendiente:  { clase: 'bg-slate-100 text-slate-500', texto: '⏳ Pendiente' }
+                pendiente:  { clase: 'bg-slate-100 text-slate-500', texto: '⏳ Pendiente' },
+                incompleto: { clase: 'bg-slate-50 text-slate-400', texto: '⏳ Sin definir' }
             };
             const e = estilos[estado];
             return e ? `<span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${e.clase}">${e.texto}</span>` : '<span class="text-slate-300">—</span>';
@@ -10722,6 +10723,9 @@ video {
                 const nExamen   = notaNPTDe(est.cedula, t, 'examen');
                 const nExamenRec   = notaNPTDe(est.cedula, t, 'examenRecuperacion');
                 const infoAnual = nptEstadoAnualNPT(est.cedula);
+                const faltantes = nptFaltantesTrimestre(est.cedula, t);
+                const resumenFalta = nptResumenFaltantes(faltantes);
+                const celdaPromedioPendiente = `<span class="text-[10px] font-bold text-slate-500" title="${escapeHtml('Promedio no definitivo. Falta: ' + resumenFalta)}">⏳ Pendiente</span>`;
 
                 // La nota EFECTIVA (la que entra a la fórmula) es la que se muestra en grande;
                 // cuando hay recuperación, el detalle original/recuperación queda en el tooltip
@@ -10736,12 +10740,18 @@ video {
                     return `<span class="font-bold ${efectiva >= 7 ? 'text-emerald-600' : 'text-rose-600'}">${formatearNota(efectiva)}</span>`
                         + (rec !== null ? `<br><span class="text-[9px] font-bold text-purple-600" title="${escapeHtml(detalle)}">${seMantieneOriginal ? '🔁 original (recuperación no superó)' : '🔁 promediada'}</span>` : '');
                 };
+                const celdaPendiente = (e, trim, clave) => {
+                    const x = nptTextoPendienteEvaluacion(e, trim, clave);
+                    return `<span class="text-[10px] font-bold ${x.vencido ? 'text-rose-600' : 'text-slate-500'}" title="${escapeHtml(x.detalle)}">${x.vencido ? '⌛ Plazo vencido' : '⏳ Pendiente'}${x.dias ? `<br><span class="font-normal">faltan ${x.dias} ${x.dias === 1 ? 'día' : 'días'}</span>` : ''}</span>`;
+                };
                 const celdasInsumo = columnas.map(col => {
                     const slotId = col.porEstudiante(est);
                     if (!slotId) return `<td class="p-2 text-center"><span class="text-slate-300">—</span></td>`;
                     const original = notaNPTDe(est.cedula, t, slotId);
                     const rec = notaNPTDe(est.cedula, t, nptClaveRecuperacionInsumo(slotId));
-                    return `<td class="p-2 text-center">${celda(original, rec)}</td>`;
+                    if (original === null && rec === null) return `<td class="p-2 text-center">${celdaPendiente(est, t, slotId)}</td>`;
+                    const f = faltantes.insumos.find(x => x.clave === slotId);
+                    return `<td class="p-2 text-center">${celda(original, rec)}${f && f.motivo !== 'sin nota' ? `<br><span class="text-[9px] font-bold text-amber-600" title="${escapeHtml(f.detalle)}">⏳ sin verificar</span>` : ''}</td>`;
                 }).join('');
 
                 const tr = document.createElement('tr');
@@ -10751,10 +10761,10 @@ video {
                     <td class="p-2 font-medium text-xs">${escapeHtml(est.nombre)}</td>
                     <td class="p-2 font-mono text-xs">${escapeHtml(est.cedula)}</td>
                     ${celdasInsumo}
-                    <td class="p-2 text-center bg-indigo-50/50">${celda(promInsumos, null)}</td>
-                    <td class="p-2 text-center">${celda(nExamen, nExamenRec)}${nExamen !== null ? `<br><button onclick="imprimirReporteExamenDocente('${escapeHtml(est.cedula)}',${t})" class="mt-1 text-[10px] bg-slate-800 text-white px-2 py-0.5 rounded-lg font-bold hover:bg-slate-900" title="Ver e imprimir el examen completo con aciertos y errores">🖨️ Ver examen</button>` : ''}</td>
-                    <td class="p-2 text-center bg-emerald-50/50">${notaFinal !== null ? `<span class="px-2 py-0.5 rounded-full font-bold ${notaFinal >= 7 ? 'nota-badge-AAR' : 'nota-badge-NAR'}">${formatearNota(notaFinal)}</span>` : '<span class="text-slate-300">—</span>'}</td>
-                    <td class="p-2 text-center bg-amber-50/50">${infoAnual.promedioAnual !== null ? formatearNota(infoAnual.promedioAnual) : '<span class="text-slate-300">—</span>'}</td>
+                    <td class="p-2 text-center bg-indigo-50/50">${promInsumos !== null ? celda(promInsumos, null) : celdaPromedioPendiente}</td>
+                    <td class="p-2 text-center">${nExamen === null && nExamenRec === null ? celdaPendiente(est, t, 'examen') : celda(nExamen, nExamenRec)}${nExamen !== null ? `<br><button onclick="imprimirReporteExamenDocente('${escapeHtml(est.cedula)}',${t})" class="mt-1 text-[10px] bg-slate-800 text-white px-2 py-0.5 rounded-lg font-bold hover:bg-slate-900" title="Ver e imprimir el examen completo con aciertos y errores">🖨️ Ver examen</button>` : ''}</td>
+                    <td class="p-2 text-center bg-emerald-50/50">${notaFinal !== null ? `<span class="px-2 py-0.5 rounded-full font-bold ${notaFinal >= 7 ? 'nota-badge-AAR' : 'nota-badge-NAR'}">${formatearNota(notaFinal)}</span>` : celdaPromedioPendiente}</td>
+                    <td class="p-2 text-center bg-amber-50/50">${infoAnual.promedioAnual !== null ? formatearNota(infoAnual.promedioAnual) : '<span class="text-slate-300" title="Se calcula cuando los 3 trimestres tienen todas sus notas verificadas">—</span>'}</td>
                     <td class="p-2 text-center bg-amber-50/50">${nptEstadoAnualBadgeHtml(infoAnual.estado)}</td>`;
                 tbody.appendChild(tr);
             });
@@ -13798,11 +13808,12 @@ video {
                 };
                 lista.forEach((e, i) => {
                     const celdaNota = dato => {
-                        if (dato.valor === null) return '<span class="reporte-notas-pendiente">Pendiente</span>';
+                        if (dato.valor === null) return dato.pend ? `<span class="reporte-notas-pendiente">${dato.pend}</span>` : '<span class="reporte-notas-pendiente">Pendiente</span>';
                         const detalle = dato.recuperada ? ` title="Nota efectiva con recuperación verificada"` : '';
                         return `<span${detalle}>${formatearNota(dato.valor)}${dato.recuperada ? ' ↻' : ''}</span>`;
                     };
-                    const celdasInsumos = insumosGrupo.map(ins => `<td>${celdaNota(notaEfectivaInsumoVerificada(e, ins.id))}</td>`).join('');
+                    const textoPend = clave => { const x = nptTextoPendienteEvaluacion(e, t.num, clave); return x.vencido ? 'Plazo vencido' : (x.dias ? `Pendiente<br>faltan ${x.dias} ${x.dias === 1 ? 'día' : 'días'}` : 'Pendiente'); };
+                    const celdasInsumos = insumosGrupo.map(ins => { const d = notaEfectivaInsumoVerificada(e, ins.id); if (d.valor === null) d.pend = notaNPTDe(e.cedula, t.num, ins.id) !== null ? 'Pendiente<br>sin verificar' : textoPend(ins.id); return `<td>${celdaNota(d)}</td>`; }).join('');
                     let celdaExamen = '';
                     if (examenActivo) {
                         const recuperacionExamenActiva = nptExamenRecuperacionEstudianteHabilitado(primero.curso, primero.paralelo, t.num, e.cedula);
@@ -13811,7 +13822,7 @@ video {
                         const nE = notaRecuperacion !== null
                             ? (notaOriginal === null ? notaRecuperacion : (notaOriginal > notaRecuperacion ? notaOriginal : (notaOriginal + notaRecuperacion) / 2))
                             : notaOriginal;
-                        celdaExamen = `<td>${nE === null ? '<span class="reporte-notas-pendiente">Pendiente</span>' : `${formatearNota(nE)}${notaRecuperacion !== null ? ' ↻' : ''}`}</td>`;
+                        celdaExamen = `<td>${nE === null ? `<span class="reporte-notas-pendiente">${textoPend('examen')}</span>` : `${formatearNota(nE)}${notaRecuperacion !== null ? ' ↻' : ''}`}</td>`;
                     }
                     html += `<tr><td>${i+1}</td><td>${escapeHtml(e.nombre)}</td>${celdasInsumos}${celdaExamen}</tr>`;
                 });
@@ -14498,6 +14509,67 @@ video {
             cuaderno: 17.5, libro: 17.5, tarea: 17.5, talleres: 17.5, examen: 30
         };
 
+        // ==================== PROMEDIO DEFINITIVO (solo con TODAS las notas registradas y verificadas) ====================
+        // Regla institucional: el promedio de insumos, la nota final del trimestre y el resultado anual (aprueba/pierde/
+        // supletorio) NO se calculan hasta que el estudiante tenga:
+        //   • cada insumo ACTIVO con nota registrada y, si es de entrega (texto), verificada por el docente
+        //     (los tests se autocalifican: cuentan al registrarse; una recuperación de entrega también debe estar verificada);
+        //   • el examen del trimestre registrado (se autocalifica; solo se omite si su peso en la fórmula es 0%).
+        // Hasta entonces las celdas muestran únicamente las notas ya registradas y «Pendiente» (con los días que faltan).
+        // (Autor del sistema: Mgt. César Godoy R.)
+        function nptDiasParaFecha(fechaMax) {
+            if (!fechaMax) return null;
+            const d = new Date(fechaMax);
+            if (isNaN(d.getTime())) return null;
+            const ms = d.getTime() - Date.now();
+            return ms <= 0 ? 0 : Math.ceil(ms / 86400000);
+        }
+        // Texto de una evaluación SIN nota: «Pendiente · faltan N días para entregar», «Plazo vencido» o «Pendiente».
+        function nptTextoPendienteEvaluacion(est, n, clave) {
+            const dias = nptDiasParaFecha(nptFechaMaximaEvaluacion(est.curso, est.paralelo, n, clave));
+            if (dias === null) return { corto: 'Pendiente', detalle: 'Pendiente · sin fecha límite registrada', dias: null, vencido: false };
+            if (dias === 0) return { corto: 'Plazo vencido', detalle: 'Plazo de entrega vencido y sin nota registrada', dias: 0, vencido: true };
+            return { corto: 'Pendiente', detalle: `Pendiente · faltan ${dias} ${dias === 1 ? 'día' : 'días'} para entregar`, dias, vencido: false };
+        }
+        function nptFaltantesTrimestre(cedula, n) {
+            const res = { insumos: [], examen: null, sinConfig: false };
+            const est = estudiantes.find(e => e.cedula === cedula);
+            if (!est) { res.sinConfig = true; return res; }
+            const reg = clave => nptNotas?.[cedula]?.[`trimestre${n}`]?.[clave];
+            const activosT = nptInsumosActivosNPT(est.curso, est.paralelo, n);
+            if (!activosT.length && 100 - numero((formulaPromedioEfectiva() || FORMULA_DEFECTO).examen, 30) > 0) {
+                res.insumos.push({ clave: '', etiqueta: 'Insumos', motivo: 'sin insumos habilitados', detalle: 'No hay insumos habilitados en este trimestre' });
+            }
+            activosT.forEach(ins => {
+                const etiqueta = String(ins.label || ins.id).replace(/^[^ ]+ /, '');
+                if (notaNPTDe(cedula, n, ins.id) === null) {
+                    res.insumos.push({ clave: ins.id, etiqueta, motivo: 'sin nota', ...nptTextoPendienteEvaluacion(est, n, ins.id) });
+                    return;
+                }
+                if (ins.tipo === 'test') return; // autocalificado
+                if (!nptNotaMarcadaComoVerificada(reg(ins.id))) { res.insumos.push({ clave: ins.id, etiqueta, motivo: 'sin verificar', detalle: 'Nota registrada, falta la verificación del docente' }); return; }
+                const claveRec = nptClaveRecuperacionInsumo(ins.id);
+                if (notaNPTDe(cedula, n, claveRec) !== null && !nptNotaMarcadaComoVerificada(reg(claveRec))) {
+                    res.insumos.push({ clave: ins.id, etiqueta, motivo: 'recuperación sin verificar', detalle: 'La recuperación está registrada, falta la verificación del docente' });
+                }
+            });
+            const formula = formulaPromedioEfectiva() || FORMULA_DEFECTO;
+            if (numero(formula.examen, 30) > 0 && notaNPTDe(cedula, n, 'examen') === null) {
+                res.examen = { clave: 'examen', etiqueta: 'Examen', motivo: 'sin nota', ...nptTextoPendienteEvaluacion(est, n, 'examen') };
+            }
+            return res;
+        }
+        // Resumen legible de lo que falta: «Cuaderno (sin verificar) · Examen (faltan 3 días para entregar)».
+        function nptResumenFaltantes(f) {
+            const todos = [...f.insumos, ...(f.examen ? [f.examen] : [])];
+            const motivo = x => x.motivo !== 'sin nota' ? x.motivo : (x.vencido ? 'plazo vencido, sin nota' : (x.dias ? `faltan ${x.dias} ${x.dias === 1 ? 'día' : 'días'} para entregar` : 'sin nota'));
+            return todos.map(x => `${x.etiqueta} (${motivo(x)})`).join(' · ');
+        }
+        function nptTrimestreDefinitivo(cedula, n) {
+            const f = nptFaltantesTrimestre(cedula, n);
+            return !f.sinConfig && f.insumos.length === 0 && !f.examen;
+        }
+
         // Promedio de los 4 insumos (Cuaderno, Libro, Talleres, Tarea): se SUMAN los que
         // tengan nota registrada y SIEMPRE se divide para 4 (el número total de insumos),
         // sin importar cuántos tengan valor todavía — un insumo sin registrar cuenta como 0
@@ -14507,6 +14579,7 @@ video {
             if (!est) return null;
             const activos = nptInsumosActivosNPT(est.curso, est.paralelo, numTrimestre);
             if (activos.length === 0) return null; // ningún insumo activo todavía: aún no hay nada que mostrar
+            if (nptFaltantesTrimestre(cedula, numTrimestre).insumos.length) return null; // regla: solo con TODOS los insumos registrados y verificados
             let suma = 0, hayAlguno = false;
             activos.forEach(ins => {
                 const nota = notaEfectivaNPT(cedula, numTrimestre, ins.id);
@@ -14525,6 +14598,7 @@ video {
             const formula = formulaPromedioEfectiva() || FORMULA_DEFECTO;
             const pesoExamen = numero(formula.examen, 30);
             const pesoInsumos = 100 - pesoExamen;
+            if (!nptTrimestreDefinitivo(cedula, numTrimestre)) return null; // regla: nota final solo con todas las notas verificadas
             const promIns = calcularPromedioInsumosNPT(cedula, numTrimestre);
             const examen = notaEfectivaNPT(cedula, numTrimestre, 'examen');
             if (promIns === null && examen === null) return null;
