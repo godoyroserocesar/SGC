@@ -5498,6 +5498,71 @@ video {
                 calificaciones=normalizarListaCalificaciones(elegido.valor);
             }
         }
+        // ==================== IDENTIDAD DEL SISTEMA INSTALABLE (nombre e icono de CADA institución) ====================
+        // El nombre y el logo vienen del perfil de la institución (configuración). Con ellos se arma, en este dispositivo:
+        // el icono de la pantalla de inicio, el nombre de la app y el icono de las notificaciones. Si la institución no ha
+        // subido logo se usa el icono neutro de respaldo (sgc-icono-*.png), sin marca de ninguna institución.
+        let SGC_IDENTIDAD_TEMPORIZADOR = null, SGC_IDENTIDAD_FIRMA = '', SGC_IDENTIDAD_MANIFIESTO = null;
+        async function sgcIconoCuadrado(dataUrl, lado) {
+            const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('logo ilegible')); i.src = dataUrl; });
+            const w = img.naturalWidth, h = img.naturalHeight;
+            if (!w || !h) throw new Error('logo vacío');
+            // Logo horizontal (emblema + texto): para el icono cuadrado se usa el emblema de la izquierda.
+            const sw = w / h > 1.6 ? h : w, sh = h;
+            const c = document.createElement('canvas'); c.width = c.height = lado;
+            const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, lado, lado);
+            const m = Math.round(lado * 0.08), t = lado - 2 * m, esc = Math.min(t / sw, t / sh), dw = sw * esc, dh = sh * esc;
+            g.drawImage(img, 0, 0, sw, sh, (lado - dw) / 2, (lado - dh) / 2, dw, dh);
+            return c.toDataURL('image/png');
+        }
+        async function sgcIdentidadConstruir() {
+            const nombre = texto(cfgPerfilInstitucional?.nombre).trim();
+            const siglas = siglasInstitucion(nombre);
+            const logo = logoReporteValido(cfgLogoReporte);
+            let icono192 = '', icono512 = '';
+            if (logo) { try { icono192 = await sgcIconoCuadrado(logo, 192); icono512 = await sgcIconoCuadrado(logo, 512); } catch (e) { console.warn('[IDENTIDAD] No se pudo preparar el icono:', e?.message || e); } }
+            return { nombre, siglas, icono192, icono512 };
+        }
+        async function sgcIdentidadAplicar() {
+            const id = await sgcIdentidadConstruir();
+            const firma = [id.nombre, id.icono192.length, id.icono192.slice(-40)].join('|');
+            if (firma === SGC_IDENTIDAD_FIRMA) return id;
+            SGC_IDENTIDAD_FIRMA = firma;
+            const corto = id.siglas || 'SGC';
+            const titulo = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (titulo) titulo.setAttribute('content', corto);
+            const apple = document.querySelector('link[rel="apple-touch-icon"]'); if (apple) { if (!apple.dataset.sgcOrig) apple.dataset.sgcOrig = apple.getAttribute('href') || ''; apple.setAttribute('href', id.icono192 || apple.dataset.sgcOrig); }
+            // En iPhone/iPad se conserva el manifiesto estático (Safari no siempre acepta manifiestos generados en la página).
+            const ios = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (!ios && typeof Blob !== 'undefined' && typeof URL?.createObjectURL === 'function') {
+                const manifiesto = {
+                    name: id.nombre ? `${id.nombre} · Notas` : 'SGC · Sistema de Gestión de Calificaciones', short_name: corto,
+                    description: 'Notas y avisos de calificaciones.', start_url: location.href.split('#')[0], scope: location.href.split('#')[0].replace(/[^/]*$/, ''),
+                    display: 'standalone', background_color: '#ffffff', theme_color: '#1d4ed8', lang: 'es',
+                    icons: id.icono192 ? [{ src: id.icono192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: id.icono512, sizes: '512x512', type: 'image/png', purpose: 'any' }] : [{ src: new URL('sgc-icono-192.png', location.href).href, sizes: '192x192', type: 'image/png' }, { src: new URL('sgc-icono-512.png', location.href).href, sizes: '512x512', type: 'image/png' }]
+                };
+                SGC_IDENTIDAD_MANIFIESTO = manifiesto;
+                const enlace = document.querySelector('link[rel="manifest"]');
+                if (enlace) {
+                    if (enlace.dataset.sgcBlob) { try { URL.revokeObjectURL(enlace.dataset.sgcBlob); } catch (_) {} }
+                    const url = URL.createObjectURL(new Blob([JSON.stringify(manifiesto)], { type: 'application/manifest+json' }));
+                    enlace.dataset.sgcBlob = url; enlace.setAttribute('href', url);
+                }
+            }
+            // El service worker lee de aquí el icono con el que muestra los avisos (Cache Storage es compartido con la página).
+            try {
+                if (typeof caches !== 'undefined' && firebaseConfig?.projectId) {
+                    const c = await caches.open('sgc-identidad');
+                    await c.put(new URL('sgc-identidad/' + firebaseConfig.projectId, location.href).href, new Response(JSON.stringify({ icono: id.icono192 || '', nombre: id.nombre }), { headers: { 'Content-Type': 'application/json' } }));
+                }
+            } catch (e) { console.warn('[IDENTIDAD] No se pudo guardar el icono de los avisos:', e?.message || e); }
+            return id;
+        }
+        function sgcIdentidadProgramar() {
+            clearTimeout(SGC_IDENTIDAD_TEMPORIZADOR);
+            SGC_IDENTIDAD_TEMPORIZADOR = setTimeout(() => { sgcIdentidadAplicar().catch(e => console.warn('[IDENTIDAD]', e?.message || e)); }, 400);
+        }
+        // ==================== FIN IDENTIDAD ====================
+
         // ==================== AVISOS DE NOTAS (bandeja + notificaciones del navegador) ====================
         // Docente: en el Cuadro General aparece cuántas calificaciones aún no se han avisado y el botón "Publicar notas…".
         // Al confirmar se guarda un aviso en la bandeja de cada estudiante (nptAvisos/{cédula}) y se envía una notificación
@@ -5876,7 +5941,7 @@ video {
             for (const [ced, items] of porEst) for (const [dev, d] of Object.entries(dispositivos[ced] || {})) {
                 if (!d?.endpoint || !d?.p256dh || !d?.auth) continue;
                 const txt = sgcAvisosTextoPush(items, materia, incluirValor && d.valor !== false);
-                envios.push({ id: `${ced}/${dev}`, endpoint: d.endpoint, p256dh: d.p256dh, auth: d.auth, titulo: txt.titulo, cuerpo: txt.cuerpo, url, etiqueta: `nota-${ced}-${marca}` });
+                envios.push({ id: `${ced}/${dev}`, endpoint: d.endpoint, p256dh: d.p256dh, auth: d.auth, titulo: txt.titulo, cuerpo: txt.cuerpo, url, etiqueta: `nota-${ced}-${marca}`, inst: firebaseConfig.projectId });
             }
             resumen.dispositivos = envios.length;
             for (let i = 0; i < envios.length && !resumen.sinClaves; i += SGC_AVISOS_LOTE_PUSH) {
@@ -7446,6 +7511,7 @@ video {
             const dominio = document.getElementById('dominio-correo-estudiante');
             if (dominio) dominio.textContent = dominioCorreoInstitucionalConfigurado() || '@dominio-no-configurado';
             actualizarVistaPreviaCorreoNPT();
+            sgcIdentidadProgramar();
         }
         async function cargarPerfilInstitucionalDesdeFirebase() {
             try {
@@ -14084,7 +14150,7 @@ video {
                 cfgTrimestresPorPeriodo = (cfg && cfg.trimestresPorPeriodo && typeof cfg.trimestresPorPeriodo === 'object') ? cfg.trimestresPorPeriodo : {};
                 resolverTrimestresDelPeriodo();
                 cfgFormulaPromedio = (cfg && cfg.formulaPromedio) || null;
-                cfgLogoReporte = logoReporteValido(cfg?.logoReporte?.imagen);
+                cfgLogoReporte = logoReporteValido(cfg?.logoReporte?.imagen); sgcIdentidadProgramar();
                 aplicarReglasEvaluacion(cfg?.reglasEvaluacion);
                 if (cfg && cfg.estructuraAcademica !== undefined) { cfgEstructuraAcademica = normalizarEstructuraAcademica(cfg.estructuraAcademica); poblarSelectoresEstructura(); }
                 const perfilInstitucional = normalizarPerfilInstitucional(cfg?.perfilInstitucional);
@@ -15867,7 +15933,7 @@ video {
                 await guardarValorFirebase('configuracion/logoReporte', { imagen, actualizadoEn: new Date().toISOString() });
                 const verificado = await leerValorRutaFirebase('configuracion/logoReporte');
                 if (logoReporteValido(verificado?.imagen) !== imagen) throw new Error('Firebase no confirmó el logo tras guardarlo.');
-                cfgLogoReporte = imagen; logoReportePendiente = '';
+                cfgLogoReporte = imagen; logoReportePendiente = ''; sgcIdentidadProgramar();
                 try { await registrarAuditoria('logo_reporte', 'Logo de reportes actualizado'); } catch (_) {}
                 refrescarVistaLogoReporte();
                 alert('✅ Logo guardado y confirmado en la base de datos.');
@@ -15881,7 +15947,7 @@ video {
             if (!esSesionDocenteFirebase() || !await ensureAuth()) return alert('Solo la sesión del docente administrador puede quitar el logo.');
             try {
                 await guardarValorFirebase('configuracion/logoReporte', null);
-                cfgLogoReporte = ''; logoReportePendiente = '';
+                cfgLogoReporte = ''; logoReportePendiente = ''; sgcIdentidadProgramar();
                 try { await registrarAuditoria('logo_reporte', 'Logo de reportes eliminado'); } catch (_) {}
                 refrescarVistaLogoReporte();
                 alert('Logo eliminado.');
