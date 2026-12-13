@@ -5861,8 +5861,8 @@ video {
             try { nombre = nptInsumoEtiqueta(est.curso, est.paralelo, t, base) || base; } catch (_) {}
             return esRec ? `Recuperación de ${nombre}` : nombre;
         }
-        function sgcAvisosPendientes(alumnos, t) {
-            const mat = sgcMatId(), pend = [];
+        function sgcAvisosPendientes(alumnos, t, fuente) {
+            const mat = sgcMatId(), pend = [], base = fuente || SGC_AVISOS_ESTADO_DOC;
             for (const est of alumnos) {
                 const tipos = [];
                 nptInsumosActivosNPT(est.curso, est.paralelo, t).forEach(i => { tipos.push(i.id, nptClaveRecuperacionInsumo(i.id)); });
@@ -5871,7 +5871,7 @@ video {
                     const nota = notaNPTDe(est.cedula, t, tipo);
                     if (nota === null) continue;
                     const clave = `${mat}__t${t}__${tipo}`;
-                    const previa = SGC_AVISOS_ESTADO_DOC?.[est.cedula]?.[clave];
+                    const previa = base?.[est.cedula]?.[clave];
                     if (previa === undefined || Math.abs(Number(previa) - nota) > 1e-9) pend.push({ est, tipo, etiqueta: sgcAvisosEtiquetaTipo(est, t, tipo), nota, clave, trimestre: t });
                 }
             }
@@ -5888,18 +5888,30 @@ video {
                 cont.appendChild(p); return;
             }
             if (!SGC_AVISOS_ESTADO_DOC) { sgcAvisosCargarDocente(); return; }
+            const clave = sgcClsClaveCurso();
+            if (SGC_CLS_CONFIG === null || SGC_CLS_ESTADO[clave] === undefined) {
+                // Se cargan (una vez) la configuración y el registro de Classroom; luego se vuelve a pintar.
+                Promise.all([sgcClsCargarConfig(), sgcClsCargarEstado(clave)]).then(() => renderCuadroGeneral());
+            }
             const pend = sgcAvisosPendientes(alumnos, t);
-            const fila = sgcAvisosEl('div', `display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:12px;padding:10px 14px;border:1px solid ${pend.length ? '#FCD34D' : '#E2E8F0'};background:${pend.length ? '#FFFBEB' : '#F8FAFC'}`);
+            const clsListo = SGC_CLS_CONFIG !== null && SGC_CLS_ESTADO[clave] !== undefined;
+            const pendCls = clsListo ? sgcClsPendientes(alumnos, t) : [];
+            const clsOn = sgcClsHabilitado();
+            const hayAlgo = pend.length > 0 || (clsOn && pendCls.length > 0);
+            const fila = sgcAvisosEl('div', `display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:12px;padding:10px 14px;border:1px solid ${hayAlgo ? '#FCD34D' : '#E2E8F0'};background:${hayAlgo ? '#FFFBEB' : '#F8FAFC'}`);
             const est = new Set(pend.map(p => p.est.cedula)).size;
             const txt = sgcAvisosEl('div', 'flex-grow:1;min-width:200px');
-            if (pend.length) {
-                txt.append(sgcAvisosEl('div', 'font-size:13px;font-weight:700;color:#78350F', `🔔 ${pend.length} ${pend.length === 1 ? 'calificación' : 'calificaciones'} sin avisar · ${est} estudiante${est === 1 ? '' : 's'}`),
-                    sgcAvisosEl('div', 'font-size:12px;color:#78350F', `${sgcMatNombreVigente()} · Trimestre ${t}. Los estudiantes ya ven sus notas; el aviso les llega al publicar.`));
+            const nota = n => `${n} ${n === 1 ? 'calificación' : 'calificaciones'}`;
+            if (hayAlgo) {
+                txt.append(sgcAvisosEl('div', 'font-size:13px;font-weight:700;color:#78350F', `🔔 Celular y bandeja: ${pend.length ? `${nota(pend.length)} sin avisar · ${est} estudiante${est === 1 ? '' : 's'}` : 'todo avisado'}`));
+                if (clsOn) txt.append(sgcAvisosEl('div', 'font-size:13px;font-weight:700;color:#78350F', `📚 Classroom: ${pendCls.length ? `${nota(pendCls.length)} sin publicar` : 'todo publicado'}`));
+                txt.append(sgcAvisosEl('div', 'font-size:12px;color:#78350F', `${sgcMatNombreVigente()} · Trimestre ${t}. Los estudiantes ya ven sus notas; el aviso les llega al publicar.`));
             } else {
-                txt.append(sgcAvisosEl('div', 'font-size:12px;color:#334155', `✅ Todas las calificaciones de ${sgcMatNombreVigente()} · Trimestre ${t} ya fueron avisadas.`));
+                txt.append(sgcAvisosEl('div', 'font-size:12px;color:#334155', `✅ Todas las calificaciones de ${sgcMatNombreVigente()} · Trimestre ${t} ya fueron avisadas${clsOn ? ' (celular y Classroom)' : ''}.`));
             }
             fila.appendChild(txt);
-            if (pend.length) fila.appendChild(sgcAvisosBoton('Publicar notas…', SGC_AV_BTN_PRIMARIO, () => sgcAvisosAbrirPublicar()));
+            if (hayAlgo) fila.appendChild(sgcAvisosBoton('Publicar notas…', SGC_AV_BTN_PRIMARIO, () => sgcAvisosAbrirPublicar()));
+            else if (!clsOn && pendCls.length) fila.appendChild(sgcAvisosBoton('📚 Publicar en Classroom…', SGC_AV_BTN_SECUNDARIO, () => sgcAvisosAbrirPublicar()));
             cont.appendChild(fila);
         }
         function sgcAvisosTextoPush(items, materia, conValor) {
@@ -6057,6 +6069,27 @@ video {
             } while (pag);
             return mapa;
         }
+        // Registro propio de Classroom (independiente del de avisos al celular): configuracion/classroom/estado/{claveCurso}/{cedula}/{claveNota} = última nota publicada.
+        let SGC_CLS_ESTADO = {};
+        async function sgcClsCargarEstado(clave) {
+            if (SGC_CLS_ESTADO[clave] !== undefined) return SGC_CLS_ESTADO[clave];
+            let e = null;
+            try { e = await leerValorRutaFirebase(`configuracion/classroom/estado/${clave}`); } catch (_) { e = null; }
+            return (SGC_CLS_ESTADO[clave] = (e && typeof e === 'object') ? e : {});
+        }
+        function sgcClsPendientes(alumnos, t) { return sgcAvisosPendientes(alumnos, t, SGC_CLS_ESTADO[sgcClsClaveCurso()] || {}); }
+        function sgcClsHabilitado() { return sgcClsClientIdValido(SGC_CLS_CONFIG?.clientId); }
+        // Marca como publicadas en Classroom las notas de las cédulas indicadas.
+        async function sgcClsMarcar(items, cedulas) {
+            const clave = sgcClsClaveCurso(), cambios = {}, cache = (SGC_CLS_ESTADO[clave] ||= {});
+            items.forEach(p => {
+                if (!cedulas.has(p.est.cedula)) return;
+                cambios[`configuracion/classroom/estado/${clave}/${p.est.cedula}/${p.clave}`] = p.nota;
+                (cache[p.est.cedula] ||= {})[p.clave] = p.nota;
+            });
+            const k = Object.keys(cambios);
+            for (let i = 0; i < k.length; i += 200) { const parte = {}; k.slice(i, i + 200).forEach(x => { parte[x] = cambios[x]; }); await guardarActualizacionMultipleFirebase(parte); }
+        }
         function sgcClsTextoGeneral(materia, t, etiquetas, url) {
             return `Se publicaron tus notas de ${materia} · Trimestre ${t}: ${etiquetas.join(', ')}. Ingresa al sistema para consultarlas: ${url}`;
         }
@@ -6066,7 +6099,7 @@ video {
         // estado: objeto que persiste entre reintentos {general:bool, hechos:Set(cedula)} para no repetir anuncios.
         async function sgcClsPublicar({ courseId, porEst, t, privados, estado, alAvanzar }) {
             const materia = sgcMatNombreVigente(), url = location.origin + location.pathname + location.search;
-            const res = { general: !!estado.general, privados: estado.hechos.size, sinCuenta: [], fallidos: 0, error: '' };
+            const res = { general: !!estado.general, privados: estado.hechos.size, sinCuenta: [], sinCuentaCed: [], fallidos: 0, error: '' };
             const etiquetas = [...new Set([...porEst.values()].flat().map(p => p.etiqueta))];
             if (!estado.general) {
                 alAvanzar?.('Publicando el aviso general en Classroom…');
@@ -6080,7 +6113,7 @@ video {
                 for (const [ced, items] of porEst) {
                     if (estado.hechos.has(ced)) continue;
                     const est = items[0].est, uid = roster.get(String(est.correo || '').trim().toLowerCase());
-                    if (!uid) { res.sinCuenta.push(est.nombre || ced); continue; }
+                    if (!uid) { res.sinCuenta.push(est.nombre || ced); res.sinCuentaCed.push(ced); continue; }
                     cola.push({ ced, uid, items });
                 }
                 let hechos = 0;
@@ -6103,13 +6136,15 @@ video {
             return res;
         }
         // Bloque de la ventana «Publicar notas». Devuelve { el, obtener() } con la elección del docente.
-        function sgcClsConstruirBloque({ porEst }) {
+        function sgcClsConstruirBloque({ pend }) {
+            const etiquetasTodas = [...new Set(pend.map(p => p.etiqueta))];
             const caja = sgcAvisosEl('div', 'border:2px solid #1D4ED8;border-radius:12px;padding:12px 14px;background:#F8FAFF;display:flex;flex-direction:column;gap:10px');
             const fila = sgcAvisosEl('label', 'display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;min-height:44px');
             const activo = document.createElement('input'); activo.type = 'checkbox'; activo.style.cssText = 'width:20px;height:20px;margin:0';
             fila.append(activo, sgcAvisosEl('span', '', 'Publicar en el tablón de Classroom'));
             const cuerpo = sgcAvisosEl('div', 'display:none;flex-direction:column;gap:10px;padding-left:4px');
-            const sel = { courseId: '', nombre: '', privados: false, cursos: [], error: '' };
+            const sel = { courseId: '', nombre: '', privados: false, cursos: [], error: '', etiquetas: new Set(etiquetasTodas) };
+            const nEstudiantes = () => new Set(pend.filter(p => sel.etiquetas.has(p.etiqueta)).map(p => p.est.cedula)).size;
             const priv = document.createElement('input'); priv.type = 'checkbox'; priv.style.cssText = 'width:20px;height:20px;margin:0';
             const avisoErr = (m) => sgcAvisosEl('p', 'margin:0;font-size:13px;color:#b91c1c;line-height:1.4', m);
             async function pintar() {
@@ -6117,6 +6152,16 @@ video {
                 if (!activo.checked) { cuerpo.style.display = 'none'; return; }
                 cuerpo.style.display = 'flex';
                 if (sel.error) cuerpo.append(avisoErr(sel.error));
+                const lista = sgcAvisosEl('div', 'display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:8px 12px');
+                lista.append(sgcAvisosEl('div', 'font-size:12px;font-weight:600;color:#334155', 'Evaluaciones a publicar en Classroom'));
+                etiquetasTodas.forEach(et => {
+                    const n = pend.filter(p => p.etiqueta === et).length;
+                    const f = sgcAvisosEl('label', 'display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px');
+                    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = sel.etiquetas.has(et); c.style.cssText = 'width:20px;height:20px;margin:0';
+                    c.addEventListener('change', () => { if (c.checked) sel.etiquetas.add(et); else sel.etiquetas.delete(et); pintar(); });
+                    f.append(c, sgcAvisosEl('span', '', `${et} · ${n} calificación${n === 1 ? '' : 'es'}`)); lista.append(f);
+                });
+                cuerpo.append(lista);
                 const cfg = await sgcClsCargarConfig();
                 // 1) ID de cliente de Google (una sola vez por institución)
                 if (!sgcClsClientIdValido(cfg.clientId)) {
@@ -6157,11 +6202,12 @@ video {
                 cuerpo.append(sgcAvisosEl('div', 'font-size:12px;color:#065F46;background:#D1FAE5;border-radius:999px;padding:4px 12px;align-self:flex-start', 'Conectado a Google'), etiq, s,
                     sgcAvisosEl('p', 'margin:0;font-size:12px;color:#475569', 'Se recordará este curso para esta materia, curso y paralelo.'),
                     sgcAvisosEl('p', 'margin:0;font-size:13px;color:#1E293B;background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;line-height:1.5', 'Aviso general para toda la clase (sin notas): «Se publicaron tus notas de ' + sgcMatNombreVigente() + '…»'),
-                    lbl, sgcAvisosEl('p', 'margin:0;font-size:12px;color:#475569;padding-left:30px', `Crearía hasta ${porEst.size} anuncios más; cada uno lo ve solo su estudiante, y usted los verá todos en su tablón.`));
+                    lbl, sgcAvisosEl('p', 'margin:0;font-size:12px;color:#475569;padding-left:30px', `Crearía hasta ${nEstudiantes()} anuncios más; cada uno lo ve solo su estudiante, y usted los verá todos en su tablón.`));
             }
             activo.addEventListener('change', () => { sel.error = ''; pintar(); });
+            if (!pend.length) { activo.disabled = true; fila.append(sgcAvisosEl('span', 'font-size:12px;font-weight:400;color:#475569', '(sin pendientes: ya se publicó todo)')); }
             caja.append(fila, cuerpo);
-            return { el: caja, obtener: () => ({ activo: activo.checked, courseId: sel.courseId, nombre: sel.nombre, privados: sel.privados }), bloquear: v => { activo.disabled = v; priv.disabled = v; const s = cuerpo.querySelector('select'); if (s) s.disabled = v; } };
+            return { el: caja, obtener: () => ({ activo: activo.checked && pend.length > 0, courseId: sel.courseId, nombre: sel.nombre, privados: sel.privados, etiquetas: [...sel.etiquetas] }), bloquear: v => { activo.disabled = v || !pend.length; priv.disabled = v; cuerpo.querySelectorAll('input[type=checkbox]').forEach(c => { c.disabled = v; }); const s = cuerpo.querySelector('select'); if (s) s.disabled = v; } };
         }
         function sgcClsResumenTexto(r) {
             const p = [r.general ? 'Classroom: aviso general publicado.' : 'Classroom: el aviso general NO se publicó.'];
@@ -6178,18 +6224,25 @@ video {
             const t = parseInt(document.getElementById('cuadro-filtro-trimestre')?.value || '1', 10);
             const alumnos = estudiantesFiltrados();
             const pend = sgcAvisosPendientes(alumnos, t);
-            if (!pend.length) return;
+            const pendCls = sgcClsPendientes(alumnos, t);
+            if (!pend.length && !pendCls.length) return;
             document.getElementById('sgc-avisos-publicar')?.remove();
             const porEst = new Map(); pend.forEach(p => { if (!porEst.has(p.est.cedula)) porEst.set(p.est.cedula, []); porEst.get(p.est.cedula).push(p); });
             const conAvisos = [...porEst.keys()].filter(c => Object.keys(SGC_AVISOS_PUSH_DOC?.[c] || {}).length).length;
             const capa = sgcAvisosEl('div', 'position:fixed;inset:0;z-index:100002;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif');
             capa.id = 'sgc-avisos-publicar'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Publicar notas');
             const caja = sgcAvisosEl('div', 'background:#fff;color:#0f172a;border-radius:16px;max-width:540px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)');
-            const muestra = pend[0];
+            const muestra = pend[0] || pendCls[0];
             const resumenFila = (a, b) => { const f = sgcAvisosEl('div', 'display:flex;justify-content:space-between;gap:12px;font-size:13px'); f.append(sgcAvisosEl('span', 'color:#475569', a), sgcAvisosEl('span', 'font-weight:600;text-align:right', b)); return f; };
             const caj = sgcAvisosEl('div', 'background:#F1F5F9;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px');
-            const etiquetas = [...new Set(pend.map(p => p.etiqueta))];
-            caj.append(resumenFila('Materia', sgcMatNombreVigente()), resumenFila('Curso y paralelo', `${cursoActual || 'Todos los cursos'}${paraleloActual ? ' ' + paraleloActual : ''} · Trimestre ${t}`), resumenFila('Qué se avisa', `${pend.length} ${pend.length === 1 ? 'calificación' : 'calificaciones'} (${etiquetas.slice(0, 3).join(', ')}${etiquetas.length > 3 ? '…' : ''})`));
+            const resumenEt = lista => { const e = [...new Set(lista.map(p => p.etiqueta))]; return `${lista.length} ${lista.length === 1 ? 'calificación' : 'calificaciones'} (${e.slice(0, 3).join(', ')}${e.length > 3 ? '…' : ''})`; };
+            caj.append(resumenFila('Materia', sgcMatNombreVigente()), resumenFila('Curso y paralelo', `${cursoActual || 'Todos los cursos'}${paraleloActual ? ' ' + paraleloActual : ''} · Trimestre ${t}`),
+                resumenFila('Celular y bandeja', pend.length ? resumenEt(pend) : 'sin pendientes (ya avisado)'), resumenFila('Classroom', pendCls.length ? resumenEt(pendCls) : 'sin pendientes (ya publicado)'));
+            const pushFila = sgcAvisosEl('label', 'display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;min-height:44px');
+            const usarPush = document.createElement('input'); usarPush.type = 'checkbox'; usarPush.checked = pend.length > 0; usarPush.disabled = !pend.length; usarPush.style.cssText = 'width:20px;height:20px;margin:0';
+            pushFila.append(usarPush, sgcAvisosEl('span', '', pend.length ? 'Avisos al celular y a la bandeja de cada estudiante' : 'Avisos al celular y bandeja: nada pendiente'));
+            const pushCaja = sgcAvisosEl('div', `display:${pend.length ? 'flex' : 'none'};flex-direction:column;gap:12px`);
+            usarPush.addEventListener('change', () => { pushCaja.style.display = usarPush.checked ? 'flex' : 'none'; });
             const chkFila = sgcAvisosEl('label', 'display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px');
             const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = true; chk.style.cssText = 'width:20px;height:20px;margin:0';
             chkFila.append(chk, sgcAvisosEl('span', '', 'Incluir el valor de la nota en el aviso'));
@@ -6198,27 +6251,39 @@ video {
             chk.addEventListener('change', pintarVista); pintarVista();
             const info = sgcAvisosEl('p', 'font-size:12px;color:#334155;line-height:1.45;margin:0', `${conAvisos} de ${porEst.size} estudiantes tienen notificaciones activadas en algún celular. Todos recibirán el aviso en su bandeja 🔔 al entrar. Las notas ya son visibles para los estudiantes: esto solo les avisa.`);
             const estado = sgcAvisosEl('p', 'font-size:13px;color:#334155;margin:0;min-height:18px'); estado.setAttribute('role', 'status');
-            const cls = sgcClsConstruirBloque({ porEst });
+            const cls = sgcClsConstruirBloque({ pend: pendCls });
             const clsEstado = { general: false, hechos: new Set() };
             const fin = sgcAvisosEl('div', 'display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap');
             const cancelar = sgcAvisosBoton('Cancelar', SGC_AV_BTN_SECUNDARIO, () => capa.remove());
             const publicar = sgcAvisosBoton('Publicar ahora', SGC_AV_BTN_PRIMARIO, async () => {
                 const eleCls = cls.obtener();
+                const hacerPush = usarPush.checked && pend.length > 0;
+                const itemsCls = pendCls.filter(p => eleCls.etiquetas.includes(p.etiqueta));
+                const porEstCls = new Map(); itemsCls.forEach(p => { if (!porEstCls.has(p.est.cedula)) porEstCls.set(p.est.cedula, []); porEstCls.get(p.est.cedula).push(p); });
+                if (!hacerPush && !(eleCls.activo && itemsCls.length)) { estado.textContent = 'Marque al menos un canal con calificaciones por publicar.'; estado.style.color = '#b91c1c'; return; }
+                if (eleCls.activo && !itemsCls.length) { estado.textContent = 'Marque al menos una evaluación para publicar en Classroom.'; estado.style.color = '#b91c1c'; return; }
                 if (eleCls.activo && !eleCls.courseId) { estado.textContent = 'Elija el curso de Classroom (o desmarque la publicación en Classroom).'; estado.style.color = '#b91c1c'; return; }
                 if (eleCls.activo && !sgcClsConectado()) { estado.textContent = 'Conecte Classroom con Google antes de publicar (o desmarque esa opción).'; estado.style.color = '#b91c1c'; return; }
-                publicar.disabled = true; cancelar.disabled = true; chk.disabled = true; cls.bloquear(true); estado.style.color = '#334155';
+                publicar.disabled = true; cancelar.disabled = true; chk.disabled = true; usarPush.disabled = true; cls.bloquear(true); estado.style.color = '#334155';
                 try {
-                    const r = await sgcAvisosPublicar({ alumnos, t, incluirValor: chk.checked, alAvanzar: m => { estado.textContent = m; } });
-                    const partes = [`✅ ${r.avisos} aviso${r.avisos === 1 ? '' : 's'} en la bandeja de ${r.estudiantes} estudiante${r.estudiantes === 1 ? '' : 's'}.`];
-                    if (r.dispositivos) partes.push(`Notificaciones: ${r.entregados} entregadas de ${r.dispositivos} dispositivos${r.caducados ? ` (${r.caducados} caducados, ya retirados)` : ''}${r.fallidos ? `, ${r.fallidos} sin entregar` : ''}.`);
-                    else partes.push('Ningún estudiante tiene aún notificaciones activadas; verán el aviso al entrar.');
-                    if (r.sinClaves) partes.push('⚠️ Al Worker le faltan las claves de avisos (VAPID); las notificaciones no salieron.');
+                    const r = hacerPush ? await sgcAvisosPublicar({ alumnos, t, incluirValor: chk.checked, alAvanzar: m => { estado.textContent = m; } }) : { avisos: 0, estudiantes: 0, dispositivos: 0, entregados: 0, caducados: 0, fallidos: 0, sinClaves: false };
+                    const partes = [];
+                    if (hacerPush) {
+                        partes.push(`✅ ${r.avisos} aviso${r.avisos === 1 ? '' : 's'} en la bandeja de ${r.estudiantes} estudiante${r.estudiantes === 1 ? '' : 's'}.`);
+                        if (r.dispositivos) partes.push(`Notificaciones: ${r.entregados} entregadas de ${r.dispositivos} dispositivos${r.caducados ? ` (${r.caducados} caducados, ya retirados)` : ''}${r.fallidos ? `, ${r.fallidos} sin entregar` : ''}.`);
+                        else partes.push('Ningún estudiante tiene aún notificaciones activadas; verán el aviso al entrar.');
+                        if (r.sinClaves) partes.push('⚠️ Al Worker le faltan las claves de avisos (VAPID); las notificaciones no salieron.');
+                    }
                     let clsOk = true; const baseLen = partes.length;
                     if (eleCls.activo) {
                         const lanzarCls = async () => {
                             try {
-                                const rc = await sgcClsPublicar({ courseId: eleCls.courseId, porEst, t, privados: eleCls.privados, estado: clsEstado, alAvanzar: m => { estado.textContent = m; } });
+                                const rc = await sgcClsPublicar({ courseId: eleCls.courseId, porEst: porEstCls, t, privados: eleCls.privados, estado: clsEstado, alAvanzar: m => { estado.textContent = m; } });
                                 partes.push(sgcClsResumenTexto(rc)); clsOk = !rc.fallidos && rc.general;
+                                try {
+                                    // Se marcan como publicadas: con avisos privados, quienes ya lo recibieron o no pueden recibirlo; sin ellos, toda la clase (aviso general).
+                                    if (rc.general) await sgcClsMarcar(itemsCls, eleCls.privados ? new Set([...clsEstado.hechos, ...rc.sinCuentaCed]) : new Set(porEstCls.keys()));
+                                } catch (_) { partes.push('(No se pudo guardar el registro de Classroom.)'); }
                                 try {
                                     await guardarValorFirebase(`configuracion/classroom/cursos/${sgcClsClaveCurso()}`, { courseId: eleCls.courseId, nombre: eleCls.nombre });
                                     await guardarValorFirebase(`configuracion/classroom/registro/${Date.now()}`, { curso: eleCls.courseId, trimestre: t, general: !!rc.general, privados: rc.privados || 0, sinCuenta: rc.sinCuenta.length });
@@ -6242,12 +6307,13 @@ video {
                     renderCuadroGeneral();
                 } catch (e) {
                     estado.textContent = 'No se completó: ' + (e?.message || e) + ' Puedes volver a intentarlo: solo se avisará lo que falte.'; estado.style.color = '#b91c1c';
-                    publicar.disabled = false; cancelar.disabled = false; chk.disabled = false; cls.bloquear(false);
+                    publicar.disabled = false; cancelar.disabled = false; chk.disabled = false; usarPush.disabled = !pend.length; cls.bloquear(false);
                     renderCuadroGeneral();
                 }
             });
             fin.append(cancelar, publicar);
-            caja.append(sgcAvisosEl('div', 'font-size:20px;font-weight:700', 'Publicar notas'), sgcAvisosEl('div', 'font-size:13px;color:#475569;margin-top:-8px', 'Se avisará a los estudiantes de las calificaciones nuevas.'), caj, chkFila, vista, info, cls.el, estado, fin);
+            caja.append(sgcAvisosEl('div', 'font-size:20px;font-weight:700', 'Publicar notas'), sgcAvisosEl('div', 'font-size:13px;color:#475569;margin-top:-8px', 'Se avisará a los estudiantes de las calificaciones nuevas.'), caj, pushFila, pushCaja, cls.el, estado, fin);
+            pushCaja.append(chkFila, vista, info);
             capa.appendChild(caja); document.body.appendChild(capa); publicar.focus();
         }
         // ==================== FIN AVISOS DE NOTAS ====================
